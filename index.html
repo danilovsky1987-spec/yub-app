@@ -1,0 +1,887 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ЮБ · коммуналка</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f2ec; --surface:#fff; --fg:#1b2130; --muted:#667085; --line:#e5dfd4; --soft:#f1ede6;
+  --hot:#e5533d; --cold:#1e88e5; --sew:#7b5cd6; --day:#f0a202; --night:#2f3f86;
+  --up:#c8372d; --up-bg:#fde6e3; --mid:#9a6400; --mid-bg:#fdf1d6; --ok:#1f7a4a; --ok-bg:#e2f4e9;
+  --accent:#3b3fb6;
+  --display:"Unbounded","Golos Text",system-ui,sans-serif; --body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12151c; --surface:#1a1f29; --fg:#e8ebf1; --muted:#9aa4b4; --line:#2c3443; --soft:#222a36;
+  --up:#f08b82; --up-bg:#3a1d1b; --mid:#f0c062; --mid-bg:#352a12; --ok:#6fd39b; --ok-bg:#16301f; --accent:#8fa2ff; --night:#8b9be6; color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--body)}
+.num{font-variant-numeric:tabular-nums}
+#app{max-width:520px;margin:0 auto;padding:12px 14px calc(84px + env(safe-area-inset-bottom));display:grid;gap:11px}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding-top:4px}
+.top b{font:800 20px var(--display)}
+.top span{font-size:12px;color:var(--muted)}
+h2{font:700 15px var(--display);margin:6px 0 0}
+.muted{color:var(--muted)}
+.big{border-radius:22px;padding:16px;color:#fff;background:linear-gradient(135deg,#3b3fb6,#1e88e5)}
+.big small{opacity:.92;font-size:13px;font-weight:600}
+.big .v{font:800 34px/1.1 var(--display);margin:4px 0}
+.big .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.big .row span{background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.big button{margin-left:auto;border:0;border-radius:999px;padding:6px 12px;font:700 13px var(--body);background:#fff;color:#3b3fb6;cursor:pointer}
+.big .paid{background:rgba(255,255,255,.95);color:#1f7a4a}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:11px 12px;display:grid;gap:2px}
+.tile small{font-size:12px;color:var(--muted);font-weight:600}
+.tile b{font:800 19px var(--display)}
+.tile em{font-style:normal;font-size:12px;font-weight:700}
+.up{color:var(--up)} .dn{color:var(--ok)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px}
+.cols{display:flex;align-items:flex-end;gap:5px;height:120px;margin-top:8px}
+.cols div{flex:1;border-radius:5px 5px 0 0;background:linear-gradient(var(--day) 0 var(--e),var(--cold) var(--e) 100%);cursor:pointer;min-height:2px}
+.cols div.sel{outline:2px solid var(--fg);outline-offset:1px}
+.mlab{display:flex;gap:5px;font-size:10px;color:var(--muted);margin-top:4px}
+.mlab span{flex:1;text-align:center}
+.tip{font-size:13px;margin-top:8px;min-height:20px}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:700 16px var(--body);background:var(--accent);color:#fff;cursor:pointer}
+.btn.alt{background:var(--soft);color:var(--fg)}
+.btn:disabled{opacity:.5}
+.pend{display:flex;justify-content:space-between;align-items:center;background:var(--mid-bg);color:var(--mid);border-radius:14px;padding:10px 12px;font-weight:700;font-size:14px}
+.inp{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:11px 12px;display:grid;gap:5px}
+.inp .hd{display:flex;justify-content:space-between;align-items:center;font-weight:700}
+.inp .hd span{font-size:12px;color:var(--muted);font-weight:600}
+.inp input{width:100%;font:800 24px var(--display);border:2px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--soft);color:var(--fg)}
+.inp input:focus{outline:none;border-color:var(--accent)}
+.hint{font-size:13px;display:flex;justify-content:space-between;gap:6px}
+.ok{color:var(--ok)} .warn{color:var(--mid)} .bad{color:var(--up)}
+.sum{background:var(--fg);color:var(--bg);border-radius:18px;padding:14px}
+.sum .v{font:800 28px var(--display)}
+.sum small{opacity:.85;font-size:13px}
+.msg{border-radius:14px;padding:10px 12px;font-size:14px;font-weight:600}
+.msg.ok{background:var(--ok-bg);color:var(--ok)} .msg.bad{background:var(--up-bg);color:var(--up)}
+/* тарифы */
+.grp{display:flex;justify-content:space-between;align-items:center;margin-top:8px}
+.grp b{font:700 14px var(--display);text-transform:uppercase;letter-spacing:.05em}
+.grp em{font-style:normal;font-weight:800;font-size:12.5px;border-radius:999px;padding:3px 10px;background:var(--up-bg);color:var(--up)}
+.tc{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 12px 10px 16px;position:relative;overflow:hidden}
+.tc:before{content:"";position:absolute;inset:0 auto 0 0;width:6px;background:var(--c)}
+.tc .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.tc .nm{font-weight:700}
+.tc .nm small{display:block;font-weight:500;color:var(--muted);font-size:12px}
+.tc .ft{text-align:right}
+.tc .ft s{color:var(--muted);font-size:13px;margin-right:4px}
+.tc .ft b{font:800 21px var(--display);color:var(--c)}
+.dl{display:inline-block;font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px;margin-top:3px}
+.dl.hi{background:var(--up-bg);color:var(--up)} .dl.md{background:var(--mid-bg);color:var(--mid)} .dl.lo{background:var(--ok-bg);color:var(--ok)}
+.stp{display:grid;gap:5px;align-items:end;height:70px;margin-top:18px}
+.stp div{background:var(--c);opacity:.3;border-radius:6px 6px 2px 2px;position:relative}
+.stp div.last{opacity:1}
+.stp div span{position:absolute;top:-16px;left:-6px;right:-6px;text-align:center;font-size:10.5px;font-weight:700;color:var(--muted)}
+.stp div.last span{color:var(--c)}
+.stl{display:grid;gap:5px;font-size:10.5px;color:var(--muted);text-align:center;margin-top:3px}
+.stl span i{display:block;font-style:normal;font-weight:700}
+.since{font-size:12.5px;color:var(--muted);margin-top:6px}
+.since b{color:var(--fg)}
+.th{font:800 21px/1.2 var(--display);margin:2px 0 0}
+.tqs{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.tq{border-radius:18px;padding:12px;border:1px solid var(--line);background:linear-gradient(160deg,color-mix(in srgb,var(--c) 14%,var(--surface)),var(--surface) 62%);display:grid;gap:3px;align-content:start}
+.tq .ic{font-size:24px;line-height:1}
+.tq .nm{font-weight:700;font-size:13.5px;line-height:1.25;margin-top:4px}
+.tq .pr{font:800 22px/1.15 var(--display);margin-top:4px}
+.tq .was{font-size:12px;color:var(--muted)}
+.tq .dl{justify-self:start;margin-top:4px}
+.tq .mini{display:flex;gap:3px;align-items:flex-end;height:26px;margin-top:8px}
+.tq .mini div{flex:1;background:var(--c);opacity:.3;border-radius:3px 3px 1px 1px}
+.tq .mini div.last{opacity:1}
+.tq .since{font-size:11.5px;margin-top:2px}
+.ht{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:16px}
+.ht table{border-collapse:collapse;width:100%;font-size:12.5px}
+.ht th,.ht td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ht th:first-child,.ht td:first-child{padding-left:8px}
+.ht th:last-child,.ht td:last-child{padding-right:8px}
+.ht th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;background:var(--soft)}
+.ht th:first-child,.ht td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);font-weight:700;z-index:1}
+.ht th:first-child{background:var(--soft)}
+.ht th{text-align:right;line-height:1.3}
+.ht td small{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+.ht td small.up{color:var(--up)}
+.ht tr.nw td{background:var(--ok-bg);font-weight:800}
+.ht tr.gr td{color:var(--up);font-weight:800;background:var(--up-bg)}
+.calc table{width:100%;border-collapse:collapse;font-size:13.5px}
+.calc table{table-layout:fixed}
+.calc th:first-child,.calc td:first-child{width:24%}
+.calc th,.calc td{padding:6px 3px;border-bottom:1px solid var(--line);text-align:right}
+.calc th{font-size:10.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.calc th:first-child,.calc td:first-child{text-align:left}
+.calc td small{display:block;font-size:11px;color:var(--muted)}
+.calc select{width:100%;font:700 15px var(--body);border:2px solid var(--cold);border-radius:12px;padding:9px 10px;background:var(--surface);color:var(--fg);margin-bottom:6px}
+.calc input{width:100%;min-width:0;font:700 14px var(--body);text-align:right;border:2px solid var(--line);border-radius:8px;padding:5px 4px;background:var(--soft);color:var(--fg)}
+.calc input:focus{outline:none;border-color:var(--accent)}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.res .r{border-radius:14px;padding:9px 10px;display:grid;gap:2px}
+.res .r small{font-size:11px;color:var(--muted);line-height:1.25}
+.res .r b{font:800 17px var(--display)}
+.res .w{background:color-mix(in srgb,var(--cold) 14%,var(--surface))} .res .e{background:color-mix(in srgb,var(--day) 18%,var(--surface))} .res .s{background:var(--ok-bg)}
+/* история */
+.hist{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.hi-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.hi-row:last-child{border-bottom:0}
+.hi-row b{font-weight:700}
+.hi-row .s{font:800 16px var(--display);text-align:right}
+.hi-row small{color:var(--muted);font-size:12px}
+.chip{font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 8px;justify-self:end}
+.chip.ok{background:var(--ok-bg);color:var(--ok)} .chip.w{background:var(--mid-bg);color:var(--mid)} .chip.b{background:var(--up-bg);color:var(--up)}
+/* нижнее меню */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);z-index:9}
+nav button{border:0;background:none;color:var(--muted);font:700 11.5px var(--body);padding:8px 0 10px;cursor:pointer}
+nav button i{display:block;font-style:normal;font-size:20px}
+nav button.on{color:var(--accent)}
+.loading{text-align:center;padding:60px 0;color:var(--muted)}
+</style>
+<style>.report-link{grid-column:1/-1;justify-self:start;border:0;border-radius:8px;background:#16523f;color:white;padding:7px 12px;font:inherit;cursor:pointer}.monthly-dialog{padding:0;border:0;width:min(100%,990px);max-width:100%;height:95vh;max-height:100%;border-radius:12px;background:#edf2ee}.monthly-dialog[open]{display:flex;flex-direction:column}.monthly-dialog>button{align-self:start;margin:7px 12px;padding:5px 10px;font:inherit;cursor:pointer}.monthly-dialog iframe{border:0;width:100%;flex:1;min-height:0}.monthly-dialog::backdrop{background:#18372ea8}</style><style>.verification h2{font-size:17px;margin:0 0 8px}.verification-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0}.verification-row+.verification-row{border-top:1px solid #dce4e0}.verification-row small{display:block;font-size:12px}.verification-row strong{border-radius:7px;padding:4px 7px;font-size:12px;text-align:center}.verification-row.expired strong{color:#952c28;background:#ffe5df}.verification-row.soon strong{color:#775500;background:#fff0bc}.verification-row.valid strong{color:#205c40;background:#ddf3e6}.verification-row.unknown strong{background:#eee;color:#555}</style><style>.month-payment{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}.month-check{display:inline-flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}.month-check input{width:20px;height:20px;accent-color:#15803d}.month-check input:checked+span{color:#116932;font-weight:700}.payment-date{display:flex;align-items:center;gap:6px}.payment-date[hidden]{display:none}.payment-date input{font:inherit}.paid-date{color:#246543}</style><style>.history-year{display:flex;align-items:center;justify-content:space-between;margin:0;padding:10px 15px;border-left:7px solid #798b90;background:#e6eaea;color:#324449;font:800 23px/1.2 var(--display)}.history-year.active{background:#d9ecdc;border-color:#218965;color:#164933}.history-year small{font:650 12px var(--body)}.hi-row.current-month{border-left:5px solid #e4ae3a}.month-now{display:block;width:fit-content;background:#ffdd80;color:#553e0c;border-radius:4px;padding:2px 6px;margin-bottom:4px;font:750 10px var(--body);letter-spacing:.07em}.no-history{grid-column:1/-1;margin:4px 0;background:#fce9b7;color:#674610;border-radius:7px;padding:7px 10px;font-size:13px}.history-actions{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:4px}.history-actions .month-payment{margin:0}.history-actions .month-check input{accent-color:#218650}.hi-row>small{grid-column:1/-1}</style><style id="water-history-style">
+.water-event{margin:10px;border:1px solid #c5c2e7;border-radius:13px;background:#f5f4ff;overflow:hidden}
+.water-event summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px;color:#3b3fb6}
+.water-event summary::-webkit-details-marker{display:none}.water-event summary:after{content:'⌄';font-size:20px}.water-event[open] summary:after{content:'⌃'}
+.water-event summary b,.water-event summary small{display:block}.water-event summary small{font-size:12px;color:var(--muted,#667085);margin-top:3px}
+.water-event-body{padding:0 12px 12px;color:var(--text,#1b2130);font-size:13px}.water-event-body p{margin:8px 0}
+.water-event-meter{background:#fff;border:1px solid var(--line,#e5dfd4);border-radius:10px;padding:10px;margin-top:9px}
+.water-event-meter h4{margin:0 0 8px;color:#1e88e5;font-size:14px}.water-event-meter.hot h4{color:#e5533d}
+.water-event-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px}.water-event-pair section{background:#f5f2ec;padding:8px;border-radius:7px;overflow-wrap:anywhere}
+.water-event-pair section:last-child{background:#e7f4ea}.water-event-pair small{display:block;color:#667085;font-size:11px;margin:4px 0 2px}
+.water-event-pair strong{font-size:13px}.water-event-carry{font-weight:700;color:#236147;margin-top:8px}
+.water-event-total{background:#e2f1e6;border-radius:8px;padding:9px;color:#235a3c;font-weight:700;margin-top:10px}
+</style><style id="desktop-dashboard-style">
+.desktop-history-table{display:none}
+@media(min-width:900px){
+nav{left:0;right:auto;top:0;bottom:0;width:190px;max-width:none;margin:0;padding:22px 12px;background:var(--surface);border:0;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;align-items:stretch}
+nav:before{content:"ЮБ · коммуналка";font:800 15px var(--display);color:var(--fg);padding:12px 7px 22px}
+nav button{text-align:left;font-size:14px;display:flex;gap:10px;align-items:center;padding:12px 10px;border-radius:10px}
+nav button i{font-size:20px}nav button.on{background:var(--accent);color:var(--surface)}
+#app{max-width:none;width:auto;margin:0 0 0 190px;padding:24px 26px 32px;gap:15px;align-content:start;min-width:0}
+#app>*{min-width:0}.top{padding:0 0 5px}.top b{font-size:25px}.top span{font-size:14px}
+#app[data-view="home"]{grid-template-columns:repeat(4,minmax(0,1fr))}
+#app[data-view="home"]>.top,#app[data-view="home"]>.desktop-history-table,#app[data-view="home"]>.snapshot-note,#app[data-view="home"]>.msg{grid-column:1/-1}
+#app[data-view="home"]>.top{order:-2}#app[data-view="home"]>.snapshot-note,#app[data-view="home"]>.msg{order:-3}
+#app[data-view="home"]>.big{grid-column:1/3;order:1;min-height:150px;display:flex;flex-direction:column;justify-content:center;padding:22px}
+#app[data-view="home"]>.big .v{font-size:42px}
+#app[data-view="home"]>.tiles{grid-column:3/5;order:2;grid-template-columns:repeat(2,minmax(0,1fr))}
+#app[data-view="home"]>.verification{order:4;grid-column:4/5;min-width:0;align-self:stretch}
+#app[data-view="home"]>.chart-panel{order:3;grid-column:1/4;min-height:225px}
+#app[data-view="home"]>.chart-panel .cols{height:156px;gap:10px}
+#app[data-view="home"]>.pend{order:5;grid-column:1/4}
+#app[data-view="home"]>.btn{order:6;grid-column:4/5}
+#app[data-view="home"]>.desktop-history-table{order:7}
+.desktop-history-table{display:block;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;overflow:auto}
+.desktop-history-table .history-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.desktop-history-table .history-heading h2{font-size:16px;margin:0}
+.desktop-history-table .history-heading button{width:auto;font-size:13px;padding:8px 12px;border-radius:9px}
+.desktop-history-table table{border-collapse:collapse;width:100%;font-size:14px}
+.desktop-history-table th,.desktop-history-table td{padding:10px 9px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+.desktop-history-table th{color:var(--muted);font-size:12px;background:var(--soft);white-space:nowrap}
+.desktop-history-table th:first-child,.desktop-history-table td:first-child{text-align:left;white-space:nowrap}
+.desktop-history-table .desk-year td{background:var(--ok-bg);color:var(--ok);font-weight:800;font-size:14px}
+.desktop-history-table .desk-current td{background:var(--mid-bg)}
+.desktop-history-table .desk-event td{padding:0;text-align:left}
+.desktop-history-table .water-event-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.desktop-history-table .water-event-body>p,.desktop-history-table .water-event-total{grid-column:1/-1}
+.desktop-history-table .water-event-meter{margin:0}
+.desktop-history-table .month-payment{justify-content:flex-start;white-space:normal;font-size:12px}
+.desktop-history-table .report-link{font-size:12px;white-space:nowrap}
+#app[data-view="input"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+#app[data-view="input"]>.top,#app[data-view="input"]>.pend,#app[data-view="input"]>.res,#app[data-view="input"]>.sum,#app[data-view="input"]>#msg,#app[data-view="input"]>.btn,#app[data-view="input"]>.snapshot-note,#app[data-view="input"]>.muted{grid-column:1/-1}
+#app[data-view="input"]>.inp{padding:20px;min-height:120px}
+#app[data-view="input"]>.btn{max-width:420px;justify-self:end}
+#app[data-view="tariffs"]>.tqs{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+#app[data-view="tariffs"]>.calc{max-width:none}
+#app[data-view="tariffs"]>.ht table,#app[data-view="tariffs"]>.calc table{font-size:15px}
+#app[data-view="tariffs"]>.ht th,#app[data-view="tariffs"]>.ht td{padding:12px 10px}
+}
+@media(min-width:900px) and (max-width:1150px){
+nav{width:160px}#app{margin-left:160px;padding:18px}
+#app[data-view="home"]>.verification{grid-column:3/5}
+#app[data-view="home"]>.chart-panel{grid-column:1/3}
+#app[data-view="home"]>.big .v{font-size:34px}
+#app[data-view="home"]>.pend{grid-column:1/3}#app[data-view="home"]>.btn{grid-column:3/5}
+.desktop-history-table th,.desktop-history-table td{padding:7px 6px;font-size:12px}
+}
+</style><style id="home-tariff-cards-style">
+.home-tariffs{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px;min-width:0}
+.home-tariffs-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.home-tariffs-heading h2{margin:0;font-size:17px}
+.home-tariffs-heading small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.home-tariffs-heading button{border:0;background:var(--soft);color:var(--fg);font:700 12px var(--body);padding:8px 10px;border-radius:9px;cursor:pointer}
+.home-tariff-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-tariff{min-width:0;display:grid;gap:5px;align-content:start;border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:10px 9px;background:linear-gradient(155deg,color-mix(in srgb,var(--c) 13%,var(--surface)),var(--surface) 62%)}
+.home-tariff-name{font-size:13px;font-weight:800;color:var(--fg)}
+.home-tariff small{font-size:11px;color:var(--muted)}
+.home-tariff-prices{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:3px;font-variant-numeric:tabular-nums}
+.home-tariff-prices b,.home-tariff-prices del{display:block;white-space:nowrap}.home-tariff-prices del{font-size:11px;color:var(--muted)}
+.home-tariff-prices b{font:800 clamp(12px,3.8vw,17px) var(--body);color:var(--fg);letter-spacing:-.04em}
+.home-tariff-prices span{color:var(--muted);font-size:12px}
+.home-tariff-change{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:11px;font-weight:750}
+.home-tariff-change .dl{margin:0;padding:2px 7px;font-size:11px}
+.home-tariff-mini{display:flex;align-items:end;gap:3px;height:26px;margin-top:2px}
+.home-tariff-mini i{flex:1;background:var(--c);opacity:.32;border-radius:3px 3px 1px 1px}
+.home-tariff-mini i:last-child{opacity:1}
+@media(min-width:900px){
+#app[data-view="home"]>.home-tariffs{grid-column:1/-1;order:2}
+.home-tariffs{padding:16px}
+.home-tariff-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.home-tariff{padding:12px 10px}
+.home-tariff-prices b{font:800 clamp(13px,1.5vw,23px) var(--body)}
+.home-tariff-prices del{font-size:13px}
+.home-tariff-name{font-size:15px}
+.home-tariff-mini{height:35px}
+}
+@media(max-width:370px){.home-tariff-prices{grid-template-columns:1fr;gap:1px}.home-tariff-prices>span{display:none}.home-tariff-prices b{font-size:16px}}
+</style><style id="tariff-analytics-style">
+.tariff-analytics{display:grid;gap:13px;min-width:0}
+.ta-panel{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px;min-width:0}
+.ta-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:12px}
+.ta-head h2{margin:0;font-size:17px}
+.ta-caption{color:var(--muted);font-size:12px;margin-top:4px}
+.ta-legend{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.ta-legend button{border:1px solid var(--line);background:var(--soft);color:var(--fg);border-radius:9px;padding:7px 9px;font:700 12px var(--body);cursor:pointer}
+.ta-legend button[aria-pressed="false"]{opacity:.45}
+.ta-dot{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--series);margin-right:5px}
+.ta-ladder{display:grid;grid-template-columns:32px minmax(0,1fr);padding:6px 4px 0 0}
+.ta-yaxis{height:180px;position:relative;color:var(--muted);font-size:11px}
+.ta-yaxis span{position:absolute;right:6px;transform:translateY(-50%);font-variant-numeric:tabular-nums}
+.ta-plot{min-width:0}
+.ta-plot svg{width:100%;height:180px;display:block;overflow:visible}
+.ta-gridline{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.ta-series{fill:none;stroke:var(--series);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.ta-series[hidden]{display:none}
+.ta-dates{height:26px;position:relative;margin-top:8px;white-space:nowrap;color:var(--muted);font-size:11px}
+.ta-dates span{position:absolute;transform:translateX(-50%)}
+.ta-dates span:first-child{transform:none}.ta-dates span:last-child:not(:first-child){transform:translateX(-100%)}
+.ta-compare-select{font:700 14px var(--body);padding:8px 10px;color:var(--fg);border:1px solid var(--line);border-radius:10px;background:var(--soft);max-width:100%}
+.ta-comparison-grid{display:grid;gap:12px}
+.ta-compare-row{display:grid;grid-template-columns:78px minmax(0,1fr) 86px;align-items:center;gap:8px;margin:12px 0;font-size:12px}
+.ta-compare-row b{text-align:right;font-variant-numeric:tabular-nums}
+.ta-compare-row small{display:block;font-size:10px;color:var(--muted)}
+.ta-bar{display:flex;background:var(--soft);border-radius:6px;height:15px;overflow:hidden}
+.ta-bar i{display:block;height:100%}.ta-water{background:var(--cold)}.ta-electric{background:var(--day)}
+.ta-bar-legend{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.ta-bar-legend .ta-dot{margin-right:4px}
+.ta-breakdown-row{display:grid;grid-template-columns:70px minmax(0,1fr) 78px;gap:8px;align-items:center;margin:10px 0;font-size:12px}
+.ta-breakdown-row b{text-align:right;font-variant-numeric:tabular-nums}
+.ta-breakdown-row .ta-bar{height:9px}
+.ta-result{background:var(--mid-bg);color:var(--mid);border-radius:10px;padding:10px;margin-top:10px;font-size:13px}
+.ta-result b{display:block;font-size:17px;color:var(--fg)}
+@media(min-width:900px){
+.ta-panel{padding:18px}.ta-ladder{grid-template-columns:36px minmax(0,1fr)}.ta-yaxis,.ta-plot svg{height:230px}
+.ta-comparison-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:23px}
+.ta-compare-row{grid-template-columns:100px minmax(0,1fr) 128px;font-size:14px}
+.ta-breakdown-row{grid-template-columns:100px minmax(0,1fr) 110px;font-size:14px}
+.ta-bar{height:19px}
+}
+@media(max-width:360px){.ta-panel{padding:10px}.ta-compare-row{grid-template-columns:66px minmax(0,1fr) 76px;gap:5px}.ta-breakdown-row{grid-template-columns:58px minmax(0,1fr) 72px;gap:5px}.ta-dates{font-size:10px}}
+nav[hidden],#yub-session[hidden]{display:none!important}.yub-login{max-width:440px;margin:80px auto 16px;padding:24px;background:var(--surface);border-radius:18px;box-shadow:0 15px 45px #1b213012}.yub-login h1{font:800 25px Unbounded,sans-serif}.yub-login p{color:var(--muted);margin:12px 0}.yub-login button{margin-top:12px;width:100%;padding:13px;font-size:15px}.yub-login [role=status]{min-height:22px;overflow-wrap:anywhere}</style></head>
+<body><div id="yub-session" hidden style="text-align:right;padding:8px 18px;background:var(--surface);border-bottom:1px solid var(--line)"><button id="yub-signout" class="btn" type="button">Выйти</button></div>
+<div id="app"><div class="loading">⏳ Загружаю данные из таблицы…</div></div>
+<nav hidden>
+  <button data-v="home" class="on"><i>🏠</i>Главная</button>
+  <button data-v="input"><i>✍️</i>Ввод</button>
+  <button data-v="tariffs"><i>📈</i>Тарифы</button>
+  <button data-v="history"><i>📅</i>История</button>
+</nav>
+
+<script>
+const MN = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const MS = ['Я','Ф','М','А','М','И','И','А','С','О','Н','Д'];
+const MD = ['январю','февралю','марту','апрелю','маю','июню','июлю','августу','сентябрю','октябрю','ноябрю','декабрю'];
+const dat = k => MD[+k.slice(5,7)-1] + ' ' + k.slice(0,4);
+const MG = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+const SERV = {
+  gvs:{name:'ГВС',full:'Горячая вода (ГВС)',ic:'🔥',c:'var(--hot)'},
+  hvs:{name:'ХВС',full:'Холодная вода (ХВС)',ic:'💧',c:'var(--cold)'},
+  sew:{name:'Стоки',full:'Водоотведение',ic:'🚽',c:'var(--sew)'},
+  t1:{name:'Т1',full:'Свет, день Т1 (7–23)',ic:'☀️',c:'var(--day)'},
+  t2:{name:'Т2',full:'Свет, ночь Т2 (23–7)',ic:'🌙',c:'var(--night)'}
+};
+let D = null, view = 'home', selCol = null;
+
+const $ = s => document.querySelector(s);
+const rub = v => (v==null||isNaN(v)) ? '—' : Math.round(v).toLocaleString('ru-RU').replace(/,/g,' ') + ' ₽';
+const sgn = v => (v>=0?'+':'−') + rub(Math.abs(v));
+const pct = v => (v>=0?'+':'−') + Math.abs(v*100).toFixed(1).replace('.',',') + '%';
+const dec = (v,n) => Number(v).toFixed(n==null?2:n).replace('.',',');
+const lbl = k => MN[+k.slice(5,7)-1] + ' ' + k.slice(0,4);
+const Lbl = k => { const s = lbl(k); return s[0].toUpperCase() + s.slice(1); };
+const shift = (k,d) => { let y=+k.slice(0,4), m=+k.slice(5,7)-1+d; y+=Math.floor(m/12); m=((m%12)+12)%12+1; return y+'-'+String(m).padStart(2,'0'); };
+const dmy = s => s ? s.slice(8,10)+'.'+s.slice(5,7)+'.'+s.slice(0,4) : '';
+
+/* ---------- данные ---------- */
+function months(){
+  const map = {};
+  D.rows.forEach(r=>{
+    const m = map[r.month] || (map[r.month] = {month:r.month, water:0, light:0, total:0, has:false, paid:null, check:'', dG:0,dH:0,d1:0,d2:0, rows:0});
+    m.rows++;
+    if (typeof r.total === 'number'){ m.has = true; m.water += r.water||0; m.light += r.light||0; m.total += r.total; }
+    m.dG += r.dGvs||0; m.dH += r.dHvs||0; m.d1 += r.dT1||0; m.d2 += r.dT2||0;
+    if (r.paid) m.paid = r.paid;
+    if (r.check) m.check = r.check;
+  });
+  return Object.values(map).sort((a,b)=>a.month<b.month?-1:1);
+}
+function tariffFor(k){ let t = D.tariffs[0]; D.tariffs.forEach(x=>{ if (x.from <= k+'-01') t = x; }); return t; }
+function cost(t,g,x,a,b){ const w=g*t.gvs+x*t.hvs+(g+x)*t.sew, e=a*t.t1+b*t.t2; return {w, e, s:w+e}; }
+function lastFilled(){ const f = D.rows.filter(r=>r.gvs!=null); return f[f.length-1]; }
+function norms(){
+  const rec = D.rows.filter(r=>r.dGvs!=null).slice(-12);
+  return ['dGvs','dHvs','dT1','dT2'].map(k=>{ const v = rec.map(r=>r[k]).filter(x=>x>0); return v.length?[Math.min(...v),Math.max(...v)]:[0,0]; });
+}
+
+/* ---------- экраны ---------- */
+function verificationCard(){
+  const dates = D.verificationDates || {};
+  const base = Date.parse(D.today);
+  const rows = [['gvs','Горячая вода'],['hvs','Холодная вода']].map(([key,label])=>{
+    const date = dates[key];
+    const days = (Date.parse(date) - base) / 86400000;
+    let level = 'unknown', status = 'Дата не указана';
+    if (Number.isFinite(days)){
+      level = days < 0 ? 'expired' : days <= 60 ? 'soon' : 'valid';
+      if (days < 0) status = 'Срок истёк · '+Math.abs(days)+' дн. назад';
+      else status = days === 0 ? 'Срок сегодня' : 'Осталось '+days+' дн.';
+    }
+    return '<div class="verification-row '+level+'"><div><b>'+label+'</b><small>'+(Number.isFinite(days)?'Поверка до '+dmy(date):'Срок поверки')+'</small></div><strong>'+status+'</strong></div>';
+  });
+  return '<section class="card verification"><h2>Поверка счётчиков</h2>'+rows.join('')+'</section>';
+}
+
+const paymentDrafts = new Map();
+function monthPaymentControl(m){
+  const paid = monthPaidDate(m), pending = !paid && paymentDrafts.has(m.month);
+  return `<div class="month-payment" data-month="${m.month}">
+    <label class="month-check"><input type="checkbox" ${paid?'checked':''} aria-label="Оплачено за ${Lbl(m.month)}"><span>Оплачено</span></label>
+    <small class="paid-date">${paid?dmy(paid):''}</small>
+    <label class="payment-date" ${pending?'':'hidden'}>Дата оплаты <input type="date" min="1900-01-01" max="${D.today}" value="${paymentDrafts.get(m.month)||''}" required></label>
+    <small role="status"></small></div>`;
+}
+function bindPayments(){
+  document.querySelectorAll('.month-payment').forEach(row=>{
+    const month=row.dataset.month, check=row.querySelector('[type=checkbox]'), picker=row.querySelector('[type=date]');
+    const dateLabel=row.querySelector('.payment-date'), label=row.querySelector('.paid-date'), status=row.querySelector('[role=status]');
+    picker.oninput=()=>paymentDrafts.set(month,picker.value);
+    check.onchange=async()=>{
+      const marked=check.checked;
+      if(marked && !dateLabel.hidden && !picker.reportValidity()){check.checked=false;return;}
+      const date=marked?(dateLabel.hidden?D.today:picker.value):'';
+      check.disabled=true;picker.disabled=true;status.textContent='Сохраняю…';
+      try{
+        await storeMonthPaid(month,date);
+        label.textContent=date?dmy(date):'';dateLabel.hidden=marked;
+        if(marked){paymentDrafts.delete(month);}else{picker.value='';paymentDrafts.set(month,'');}
+        status.textContent='';
+      }catch(err){check.checked=!marked;status.textContent='Не удалось сохранить. '+(err.message||err);}
+      finally{check.disabled=false;picker.disabled=false;if(!dateLabel.hidden)picker.focus();}
+    };
+  });
+}
+
+
+function monthPaidDate(m){return m.paid||'';}
+async function storeMonthPaid(month,date){
+  await window.yubRPC('setMonthPaid',[month,date]);
+  const rows=D.rows.filter(r=>r.month===month);
+  rows.forEach(r=>r.paid=null);
+  if(date && rows.length) rows[rows.length-1].paid=date;
+}
+
+function homeTariffCards(){
+  const tariffs=D.tariffs.filter(t=>t.from<=D.today).slice().sort((a,b)=>a.from.localeCompare(b.from));
+  const cur=tariffs[tariffs.length-1],prev=tariffs[tariffs.length-2],first=tariffs[0];
+  if(!cur)return '<section class="home-tariffs"><h2>Было → стало</h2><p class="muted">Нет действующих тарифов в таблице.</p></section>';
+  const cards=['gvs','hvs','sew','t1','t2'].map(k=>{
+    const service=SERV[k],unit=k==='t1'||k==='t2'?'кВт·ч':'м³';
+    const old=prev?prev[k]:null,now=cur[k],delta=old!==null?now-old:null,change=old>0?delta/old:null;
+    const changeClass=change===null?'':change>0.15?'hi':change>=0.05?'md':'lo';
+    const history=tariffs.filter(t=>Number.isFinite(t[k]));
+    const max=Math.max(0,...history.map(t=>t[k]));
+    return '<article class="home-tariff" style="--c:'+service.c+'"><div class="home-tariff-name">'+service.ic+' '+service.name+'</div><small>'+service.full+' · ₽/'+unit+'</small><div class="home-tariff-prices"><div><small>Было</small><del>'+(old===null?'—':dec(old))+'</del></div><span>→</span><div><small>Стало</small><b>'+dec(now)+'</b></div></div><div class="home-tariff-change">'+(change!==null?'<span class="dl '+changeClass+'">'+pct(change)+'</span>':'')+(delta!==null?'<span class="'+(delta>0?'up':delta<0?'dn':'muted')+'">'+(delta>0?'+':'')+dec(delta)+' ₽</span>':'')+'</div><div class="home-tariff-mini" aria-hidden="true">'+history.map(t=>'<i style="height:'+(max>0?t[k]/max*100:0)+'%"></i>').join('')+'</div>'+(first[k]>0?'<small>С '+dmy(first.from).slice(3)+': <b>'+pct(now/first[k]-1)+'</b></small>':'')+'</article>';
+  }).join('');
+  const dates=(prev?dmy(prev.from)+' → ':'')+dmy(cur.from);
+  return '<section class="home-tariffs"><div class="home-tariffs-heading"><div><h2>Было → стало</h2><small>'+dates+'</small></div><button data-go="tariffs">История повышений →</button></div><div class="home-tariff-grid">'+cards+'</div></section>';
+}
+
+function home(){
+  const M = months(), done = M.filter(m=>m.has), L = done[done.length-1];
+  if (!L) return '<div class="card">В таблице пока нет данных.</div>' + verificationCard();
+  const ly = M.find(m=>m.month===shift(L.month,-12) && m.has);
+  const year = L.month.slice(0,4), yr = done.filter(m=>m.month.startsWith(year));
+  const ysum = yr.reduce((s,m)=>s+m.total,0);
+  const cur = tariffFor(L.month), i = D.tariffs.indexOf(cur), prevT = D.tariffs[i-1];
+  let tile3 = '<small>тариф</small><b>—</b>';
+  if (prevT){ const a = cost(prevT,L.dG,L.dH,L.d1,L.d2).s, b = cost(cur,L.dG,L.dH,L.d1,L.d2).s;
+    tile3 = `<small>тариф с ${dmy(cur.from).slice(0,5)}</small><b class="num">${pct(b/a-1)}</b><em class="up">${sgn(b-a)} к счёту</em>`; }
+  const tgt = D.target, tgtDone = M.some(m=>m.month===tgt && m.has);
+  const nextIn = tgtDone ? shift(tgt,1) : tgt;
+  const due = nextIn+'-15', days = Math.round((new Date(due) - new Date(D.today))/864e5);
+  const last12 = []; for (let k=11;k>=0;k--) last12.push(shift(L.month,-k));
+  const mx = Math.max(1,...last12.map(k=>(M.find(m=>m.month===k)||{}).total||0));
+  const cols = last12.map((k,ix)=>{ const m = M.find(x=>x.month===k)||{total:0,light:0};
+    const h = m.total/mx*100, e = m.total? m.light/m.total*100 : 0;
+    return `<div data-k="${k}" class="${selCol===k?'sel':''}" style="height:${h}%;--e:${e}%"></div>`; }).join('');
+  const labs = last12.map(k=>`<span>${MS[+k.slice(5,7)-1]}</span>`).join('');
+  return `
+  <div class="top"><b>🏠 ЮБ</b><span>${dmy(D.today)}</span></div>
+  <div class="big"><small>К оплате · ${lbl(L.month)}</small><div class="v num">${rub(L.total)}</div>
+    <div class="row"><span>💧 ${rub(L.water)}</span><span>⚡ ${rub(L.light)}</span>
+    </div></div>
+  ${verificationCard()}
+  <div class="tiles">
+    <div class="tile"><small>к ${ly?dat(ly.month):'прошлому году'}</small>${ly?`<b class="num">${pct(L.total/ly.total-1)}</b><em class="${L.total>ly.total?'up':'dn'}">${sgn(L.total-ly.total)}</em>`:'<b>—</b>'}</div>
+    <div class="tile"><small>за ${year} год</small><b class="num">${rub(ysum)}</b><em class="muted">ср. ${rub(ysum/yr.length)}/мес</em></div>
+    <div class="tile">${tile3}</div>
+    <div class="tile"><small>следующий ввод</small><b>${dmy(due).slice(0,5)}</b><em class="muted">${days>0?'через '+days+' дн.':'пора вводить'}</em></div>
+  </div>
+  ${homeTariffCards()}
+  ${tgtDone ? '' : `<div class="pend"><span>🗓️ ${Lbl(tgt)}</span><span>ждём показания</span></div>`}
+  <div class="card chart-panel"><small class="muted" style="font-weight:700">12 месяцев · 🟦 вода 🟨 свет</small>
+    <div class="cols" id="cols">${cols}</div><div class="mlab">${labs}</div><div class="tip" id="tip">Нажмите на столбик</div></div>
+  <button class="btn" data-go="input">✍️ Ввести показания</button>${desktopMode.matches?desktopHistoryTable(dashboardMonths(),true):''}`;
+}
+
+function input(){
+  const L = lastFilled(), n = norms(), tgt = D.target;
+  const tgtDone = months().some(m=>m.month===tgt && m.has);
+  const swap=D.replacement;
+  const f = [['gvs','🔥 ГВС, м³',swap?swap.gvs.baseline:L.gvs],['hvs','💧 ХВС, м³',swap?swap.hvs.baseline:L.hvs],['t1','☀️ Т1 день',L.t1],['t2','🌙 Т2 ночь',L.t2]];
+  return `
+  <div class="top"><b>✍️ ${Lbl(tgt)}</b><span>тариф с ${dmy(tariffFor(tgt).from)}</span></div>
+  ${tgtDone ? `<div class="pend"><span>⚠️ ${Lbl(tgt)} уже записан</span><span>можно добавить ещё</span></div>` : ''}
+  ${swap ? '<div class="pend">🔧 Замена обоих счётчиков. Старый расход уже учтён.</div>' : ''}
+  ${f.map((x,i)=>`<div class="inp"><div class="hd">${x[1]}<span>${swap&&i<2?'Старт '+x[2]+' · до замены '+swap[x[0]].carry+' м³':'прошлое '+x[2]+' · обычно +'+n[i][0]+'…+'+n[i][1]}</span></div>
+    <input class="num" id="in_${x[0]}" inputmode="${i<2?'decimal':'numeric'}" placeholder="${x[2]}"><div class="hint" id="h_${x[0]}"></div></div>`).join('')}
+  <div class="res" id="pres"></div>
+  <div class="sum"><small>Будет к оплате</small><div class="v num" id="pv">—</div><small id="pvs">введите показания</small></div>
+  <div id="msg"></div>
+  <button class="btn" id="saveBtn" disabled>💾 Сохранить</button>`;
+}
+
+function preview(){
+  const L = lastFilled(), n = norms(), keys = ['gvs','hvs','t1','t2'], prev = [D.replacement?D.replacement.gvs.baseline:L.gvs,D.replacement?D.replacement.hvs.baseline:L.hvs,L.t1,L.t2], u = ['м³','м³','кВт·ч','кВт·ч'];
+  let ok = true, all = true; const d = [];
+  keys.forEach((k,i)=>{
+    const raw = $('#in_'+k).value.trim(), h = $('#h_'+k);
+    if (!raw){ all = false; h.innerHTML = ''; d.push(0); return; }
+    const value=Number(raw.replace(',','.'));
+    const carry=D.replacement&&i<2?D.replacement[k].carry:0;
+    const valid=Number.isFinite(value)&&value>=prev[i]&&(i<2?Math.abs(value*1000-Math.round(value*1000))<0.000001:Number.isInteger(value));
+    const v=valid?Math.round((value-prev[i]+carry)*1000)/1000:NaN; d.push(v);
+    let c, t;
+    if (!valid || v < 0){ c='bad'; t='⛔ проверьте показание'; ok=false; }
+    else if (v < n[i][0] || v > n[i][1]){ c='warn'; t='⚠️ необычно'; }
+    else { c='ok'; t='✓ в норме'; }
+    h.innerHTML = `<span>расход <b>+${isNaN(v)?'?':v} ${u[i]}</b></span><span class="${c}">${t}</span>`;
+  });
+  const btn = $('#saveBtn');
+  if(D.replacement&&!D.replacement.installed){ok=false;$('#msg').textContent='Сначала установите событие замены в таблице.';}
+  if (!all || !ok){ $('#pres').innerHTML=''; $('#pv').textContent='—'; $('#pvs').textContent = ok?'введите все 4 числа':'исправьте показания'; btn.disabled = true; return; }
+  const c = cost(tariffFor(D.target), ...d);
+  const M = months().filter(m=>m.has), L2 = M[M.length-1];
+  $('#pres').innerHTML = `<div class="r w"><small>Вода ${d[0]}+${d[1]} м³</small><b>${rub(c.w)}</b></div>
+    <div class="r e"><small>Свет ${d[2]}/${d[3]} кВт·ч</small><b>${rub(c.e)}</b></div>
+    <div class="r s"><small>Тариф с ${dmy(tariffFor(D.target).from)}</small><b>${rub(c.s)}</b></div>`;
+  $('#pv').textContent = rub(c.s);
+  $('#pvs').textContent = `💧 ${rub(c.w)} · ⚡ ${rub(c.e)}` + (L2 ? ` · к ${dat(L2.month).split(' ')[0]} ${sgn(c.s-L2.total)}` : '');
+  btn.disabled = false;
+}
+
+const analyticsKeys=['gvs','hvs','sew','t1','t2'];
+const analyticsVisible=new Set(analyticsKeys);
+let analyticsMonth=null;
+function analyticsTariffs(){
+  return D.tariffs.filter(t=>t.from<=D.today&&analyticsKeys.every(k=>Number.isFinite(t[k]))).slice().sort((a,b)=>a.from.localeCompare(b.from));
+}
+function analyticsMoney(value){return dec(value)+' ₽';}
+function analyticsSigned(value){return (value>0?'+':'')+analyticsMoney(value);}
+function tariffLadder(T){
+  if(!T.length)return '<section class="ta-panel"><h2>Лестница повышений</h2><p class="ta-caption">Нет действующих тарифов.</p></section>';
+  const first=T[0],last=T[T.length-1];
+  const keys=analyticsKeys.filter(k=>first[k]>0);
+  const indexes=keys.flatMap(k=>T.map(t=>100*t[k]/first[k]));
+  const low=Math.floor(Math.min(100,...indexes)/10)*10,high=Math.max(low+10,Math.ceil(Math.max(100,...indexes)/10)*10);
+  const step=Math.max(10,Math.ceil((high-low)/50)*10);
+  const ticks=[];for(let n=low;n<=high;n+=step)ticks.push(n);
+  if(ticks[ticks.length-1]!==high)ticks.push(high);
+  const start=Date.parse(first.from),end=Math.max(start+86400000,Date.parse(last.from),Date.parse(D.today));
+  const x=t=>1000*(Date.parse(t.from)-start)/(end-start), y=n=>180*(high-n)/(high-low);
+  const grid=ticks.map(n=>'<line class="ta-gridline" x1="0" x2="1000" y1="'+y(n)+'" y2="'+y(n)+'"/>').join('');
+  const paths=keys.map(k=>{
+    let d='M0 '+y(100);T.slice(1).forEach(t=>{d+=' H'+x(t)+' V'+y(100*t[k]/first[k]);});d+=' H1000';
+    return '<path class="ta-series" data-ta-path="'+k+'" style="--series:'+SERV[k].c+'" '+(analyticsVisible.has(k)?'':'hidden')+' d="'+d+'"/>';
+  }).join('');
+  const legend=keys.map(k=>'<button type="button" data-ta-series="'+k+'" aria-pressed="'+analyticsVisible.has(k)+'"><i class="ta-dot" style="--series:'+SERV[k].c+'"></i>'+SERV[k].ic+' '+SERV[k].name+' '+pct(last[k]/first[k]-1)+'</button>').join('');
+  const axis=ticks.map(n=>'<span style="top:'+y(n)/180*100+'%">'+n+'</span>').join('');
+  const dateList=T.length<=4?T:[T[0],T[Math.round((T.length-1)/3)],T[Math.round((T.length-1)*2/3)],last];
+  const dateLabels=dateList.map(t=>'<span style="left:'+x(t)/10+'%">'+dmy(t.from).slice(3)+'</span>').join('');
+  return '<section class="ta-panel"><div class="ta-head"><div><h2>Лестница повышений</h2><p class="ta-caption">'+dmy(first.from).slice(3)+' = 100 · относительный рост цены</p></div></div><div class="ta-legend">'+legend+'</div><div class="ta-ladder"><div class="ta-yaxis">'+axis+'</div><div class="ta-plot"><svg viewBox="0 0 1000 180" preserveAspectRatio="none" role="img" aria-label="Ступенчатый график изменения пяти тарифов">'+grid+paths+'</svg><div class="ta-dates">'+dateLabels+'</div></div></div></section>';
+}
+function analyticsConsumption(){
+  return months().filter(m=>m.has&&[m.dG,m.dH,m.d1,m.d2].every(v=>Number.isFinite(v)&&v>=0)).slice().reverse();
+}
+function tariffCostComparison(T,M){
+  if(!M.length||!T.length)return '<p class="ta-caption">Нужен месяц с рассчитанным расходом и хотя бы один тариф.</p>';
+  const m=M.find(x=>x.month===analyticsMonth)||M[0];
+  const q=[m.dG,m.dH,m.dG+m.dH,m.d1,m.d2];
+  const costs=T.map(t=>cost(t,m.dG,m.dH,m.d1,m.d2)),max=Math.max(1,...costs.map(c=>c.s));
+  const rows=T.map((t,i)=>{const c=costs[i];return '<div class="ta-compare-row"><span>'+dmy(t.from)+'</span><div class="ta-bar" aria-label="Вода '+analyticsMoney(c.w)+', свет '+analyticsMoney(c.e)+'"><i class="ta-water" style="width:'+c.w/max*100+'%"></i><i class="ta-electric" style="width:'+c.e/max*100+'%"></i></div><b>'+analyticsMoney(c.s)+(i?'<small>'+analyticsSigned(c.s-costs[i-1].s)+'</small>':'')+'</b></div>';}).join('');
+  let breakdown='<p class="ta-caption">Для сравнения повышения нужны два тарифа.</p>';
+  if(T.length>1){
+    const last=T[T.length-1],prev=T[T.length-2],a=costs[costs.length-2],b=costs[costs.length-1];
+    const amounts=analyticsKeys.map((k,i)=>q[i]*(last[k]-prev[k])),maxAmount=Math.max(1,...amounts.map(Math.abs));
+    breakdown='<h3>Вклад последнего повышения</h3><p class="ta-caption">'+dmy(prev.from)+' → '+dmy(last.from)+'</p>'+analyticsKeys.map((k,i)=>'<div class="ta-breakdown-row"><span>'+SERV[k].ic+' '+SERV[k].name+'</span><div class="ta-bar"><i style="width:'+Math.abs(amounts[i])/maxAmount*100+'%;background:'+SERV[k].c+'"></i></div><b class="'+(amounts[i]>0?'up':amounts[i]<0?'dn':'muted')+'">'+analyticsSigned(amounts[i])+'</b></div>').join('')+'<div class="ta-result">Изменение за тот же расход <b class="'+(b.s>a.s?'up':b.s<a.s?'dn':'')+'">'+analyticsSigned(b.s-a.s)+'</b><span>'+analyticsMoney(a.s)+' → '+analyticsMoney(b.s)+'</span></div>';
+  }
+  return '<p class="ta-caption">ГВС '+m.dG+' · ХВС '+m.dH+' м³ · Т1 '+m.d1+' / Т2 '+m.d2+' кВт·ч</p><div class="ta-comparison-grid"><div>'+rows+'<div class="ta-bar-legend"><span><i class="ta-dot" style="--series:var(--cold)"></i>Вода и стоки</span><span><i class="ta-dot" style="--series:var(--day)"></i>Свет</span></div></div><div>'+breakdown+'</div></div>';
+}
+function tariffAnalytics(){
+  const T=analyticsTariffs(),M=analyticsConsumption();
+  if(M.length&&!M.some(m=>m.month===analyticsMonth))analyticsMonth=M[0].month;
+  const picker=M.length?'<label>Расход за месяц <select class="ta-compare-select" id="ta-month">'+M.map(m=>'<option value="'+m.month+'" '+(m.month===analyticsMonth?'selected':'')+'>'+Lbl(m.month)+'</option>').join('')+'</select></label>':'';
+  return '<div class="tariff-analytics">'+tariffLadder(T)+'<section class="ta-panel"><div class="ta-head"><div><h2>Сколько стоит один и тот же расход</h2><p class="ta-caption">Сравнение по тарифам разных периодов, без изменения объёма</p></div>'+picker+'</div><div id="ta-compare-result" aria-live="polite">'+tariffCostComparison(T,M)+'</div></section></div>';
+}
+function bindTariffAnalytics(){
+  const picker=$('#ta-month');
+  if(picker)picker.onchange=()=>{analyticsMonth=picker.value;$('#ta-compare-result').innerHTML=tariffCostComparison(analyticsTariffs(),analyticsConsumption());};
+  document.querySelectorAll('[data-ta-series]').forEach(b=>b.onclick=()=>{
+    const key=b.dataset.taSeries;
+    if(analyticsVisible.has(key))analyticsVisible.delete(key);else analyticsVisible.add(key);
+    b.setAttribute('aria-pressed',String(analyticsVisible.has(key)));
+    const path=$('[data-ta-path="'+key+'"]');if(path)path.toggleAttribute('hidden',!analyticsVisible.has(key));
+  });
+}
+
+function tariffs(){
+  const T = D.tariffs, cur = T[T.length-1], prev = T[T.length-2], first = T[0];
+  const M = months().filter(m=>m.has), L = M[M.length-1];
+  const n = T.length, unit = k => (k==='t1'||k==='t2') ? 'кВт·ч' : 'м³';
+  const card = k => {
+    const s = SERV[k], mx = Math.max(...T.map(t=>t[k]));
+    const d = prev ? cur[k]-prev[k] : 0, p = prev ? cur[k]/prev[k]-1 : 0;
+    const cls = p>0.15?'hi':p>0.05?'md':'lo';
+    return `<div class="tq" style="--c:${s.c}">
+      <div class="ic">${s.ic}</div><div class="nm">${s.full}</div>
+      <div class="pr num">${dec(cur[k])} ₽</div>
+      <div class="was num">за ${unit(k)}${prev?` · было ${dec(prev[k])} ₽`:''}</div>
+      ${prev?`<span class="dl ${cls} num">${pct(p)} · ${d>=0?'+':''}${dec(d)} ₽</span>`:''}
+      <div class="mini">${T.map((t,i)=>`<div class="${i===n-1?'last':''}" style="height:${t[k]/mx*100}%"></div>`).join('')}</div>
+      <div class="since">с ${dmy(first.from).slice(3)}: <b>${pct(cur[k]/first[k]-1)}</b></div></div>`;
+  };
+  // периоды для таблицы: «до 01.07.2025», «01.07–31.12.2025», «с 01.10.2026»
+  const dayBefore = s => { const x = new Date(s+'T12:00:00Z'); x.setUTCDate(x.getUTCDate()-1); return x.toISOString().slice(0,10); };
+  const sh = s => dmy(s).slice(0,6)+s.slice(2,4);   // 01.10.26
+  const per = T.map((t,i)=> i===n-1 ? 'действует' : 'по '+sh(dayBefore(T[i+1].from)));
+  const KS = ['gvs','hvs','sew','t1','t2'];
+  let wImp = '', eImp = '';
+  if (prev && L){ const a = cost(prev,L.dG,L.dH,L.d1,L.d2), b = cost(cur,L.dG,L.dH,L.d1,L.d2);
+    wImp = `${sgn(b.w-a.w)} / мес`; eImp = `${sgn(b.e-a.e)} / мес`; }
+  const dd = cur.from, curLbl = `${+dd.slice(8,10)} ${MG[+dd.slice(5,7)-1]} ${dd.slice(0,4)} года`;
+  return `
+  <div class="top"><b>📈 Тарифы</b><span>Москва</span></div>
+  <h1 class="th">Москва, с ${curLbl}</h1>
+  <div class="grp"><b>💧 Вода</b>${wImp?`<em title="ваш расход за ${lbl(L.month)}">${wImp}</em>`:''}</div>
+  <div class="tqs">${card('gvs')}${card('hvs')}${card('sew')}</div>
+  <div class="grp"><b>⚡ Свет</b>${eImp?`<em title="ваш расход за ${lbl(L.month)}">${eImp}</em>`:''}</div>
+  <div class="tqs">${card('t1')}${card('t2')}</div>
+  ${L?`<div class="muted" style="font-size:12.5px">«/ мес» — сколько добавило повышение к вашему счёту за ${lbl(L.month)}.</div>`:''}
+  ${tariffAnalytics()}
+  <h2 style="margin-top:10px">📋 Как менялись тарифы</h2>
+  <div class="ht"><table class="num">
+    <tr><th>С даты</th>${KS.map(k=>`<th>${SERV[k].ic}<br>${SERV[k].name}</th>`).join('')}</tr>
+    ${T.map((t,i)=>`<tr class="${i===n-1?'nw':''}"><td>${sh(t.from)}<small>${per[i]}</small></td>${KS.map(k=>`<td>${dec(t[k])}${i>0?`<small class="${t[k]/T[i-1][k]-1>0.15?'up':''}">${pct(t[k]/T[i-1][k]-1)}</small>`:''}</td>`).join('')}</tr>`).join('')}
+    <tr class="gr"><td>Рост<small>с ${sh(first.from)}</small></td>${KS.map(k=>`<td>${pct(cur[k]/first[k]-1)}</td>`).join('')}</tr>
+  </table></div>
+  <div class="muted" style="font-size:12px">₽ за м³ (вода) и за кВт·ч (свет, электроплита). Новый тариф — новая строка на листе «Тарифы».</div>
+  ${calcBlock()}`;
+}
+
+/* 🧮 калькулятор месяца: прошлые показания, новые, сумма по тарифу этого месяца */
+let calcM = null;
+function calcMonths(){
+  const keys = []; D.rows.forEach((r,i)=>{ if (i>0 && keys.indexOf(r.month)<0) keys.push(r.month); });
+  if (keys.indexOf(D.target)<0) keys.push(D.target);
+  return keys;
+}
+function calculatorBaseline(previous){
+  if(calcM!==D.waterHistoryEvent.month)return previous;
+  const event=D.waterHistoryEvent;
+  const p=previous&&previous.month===event.previous.month?previous:event.previous;
+  return {...p,gvs:event.starts.gvs,hvs:event.starts.hvs,swap:true,carryG:Math.round((event.ends.gvs-p.gvs)*1000)/1000,carryH:Math.round((event.ends.hvs-p.hvs)*1000)/1000};
+}
+function calcBlock(){
+  const keys = calcMonths(); if (!calcM || keys.indexOf(calcM)<0) calcM = keys[keys.length-1];
+  const idx = D.rows.findIndex(r=>r.month===calcM);
+  const before = D.rows.slice(0, idx<0 ? D.rows.length : idx).filter(r=>r.gvs!=null);
+  const p = calculatorBaseline(before[before.length-1]);
+  const own = D.rows.filter(r=>r.month===calcM && r.gvs!=null).pop();
+  const v = own ? [own.gvs,own.hvs,own.t1,own.t2] : ['','','',''];
+  return `<h2 style="margin-top:10px">🧮 Посчитать месяц — поменяйте цифры</h2>
+  <div class="card calc">
+    <select id="cm">${keys.map(k=>`<option value="${k}" ${k===calcM?'selected':''}>📅 ${Lbl(k)}</option>`).join('')}</select>
+    <table class="num"><tr><th></th><th>🔥 ГВС</th><th>💧 ХВС</th><th>☀️ Т1</th><th>🌙 Т2</th></tr>
+    <tr><td>прошлые<small>${p?(p.swap?'после замены':Lbl(p.month)):'—'}</small></td><td>${p?p.gvs:''}</td><td>${p?p.hvs:''}</td><td>${p?p.t1:''}</td><td>${p?p.t2:''}</td></tr>
+    <tr><td>новые<small>${Lbl(calcM)}</small></td>
+    ${v.map((x,i)=>`<td><input id="cv${i}" class="num" inputmode="numeric" value="${x}"></td>`).join('')}</tr></table>
+    ${p&&p.swap?'<div class="pend">До замены: ГВС '+p.carryG+' м³ · ХВС '+p.carryH+' м³</div>':''}<div class="res" id="cres"></div>
+  </div>`;
+}
+function calcRun(){
+  const idx = D.rows.findIndex(r=>r.month===calcM);
+  const before = D.rows.slice(0, idx<0 ? D.rows.length : idx).filter(r=>r.gvs!=null), p = calculatorBaseline(before[before.length-1]);
+  const raw=[0,1,2,3].map(i=>$('#cv'+i).value.trim());
+  const v=raw.map(x=>Number(x.replace(',','.'))), base=p?[p.gvs,p.hvs,p.t1,p.t2]:[];
+  const valid=p&&raw.every((x,i)=>x!==''&&Number.isFinite(v[i])&&v[i]>=base[i]&&(i<2?Math.abs(v[i]*1000-Math.round(v[i]*1000))<0.000001:Number.isInteger(v[i])));
+  const d=valid?v.map((x,i)=>Math.round((x-base[i]+(p.swap&&i===0?p.carryG:p.swap&&i===1?p.carryH:0))*1000)/1000):[NaN];
+  const t = tariffFor(calcM);
+  if (d.some(x=>isNaN(x)||x<0)){ $('#cres').innerHTML = '<div class="msg bad">Новое показание меньше прошлого или пустое</div>'; return; }
+  const c = cost(t, ...d);
+  $('#cres').innerHTML = `<div class="r w"><small>Вода ${d[0]}+${d[1]} м³</small><b>${rub(c.w)}</b></div>
+    <div class="r e"><small>Свет ${d[2]}/${d[3]} кВт·ч</small><b>${rub(c.e)}</b></div>
+    <div class="r s"><small>Тариф с ${dmy(t.from)}</small><b>${rub(c.s)}</b></div>`;
+}
+
+function monthReport(month, sourceNote = '') {
+  const m = months().find(item => item.month === month && item.has);
+  if (!m) throw Error('Начисления за месяц ещё не заполнены.');
+  const entries = D.rows.filter(row => row.month === month && Number.isFinite(row.total));
+  const t = tariffFor(month);
+  const meters = [
+    ['Горячая вода','gvs','dGvs','м³'], ['Холодная вода','hvs','dHvs','м³'],
+    ['Водоотведение','sew',null,'м³'], ['Свет днём · Т1','t1','dT1','кВт·ч'], ['Свет ночью · Т2','t2','dT2','кВт·ч']
+  ];
+  const first = entries[0], last = entries[entries.length-1];
+  if (!t || t.from > month+'-01' || entries.some(r => r.tariffFrom && r.tariffFrom !== t.from)) throw Error('Проверьте дату тарифа в таблице.');
+  const items = meters.map(([name,key,delta,unit]) => {
+    if (!Number.isFinite(t[key]) || (delta && entries.some(r=>!Number.isFinite(r[delta]) || !Number.isFinite(r[key]) || r[delta]<0))) throw Error('Для отчёта нужны полные показания, расход и тарифы.');
+    const qty = delta ? entries.reduce((sum,r)=>sum+r[delta],0) : m.dG+m.dH;
+    const changed=first.swap && (key==='gvs'||key==='hvs');
+    const end=D.waterHistoryEvent.ends[key];
+    const prev=changed?D.rows.find(r=>r.row===first.row-1):null;
+    const movement=changed&&prev?prev[key]+' → '+end+'; '+D.waterHistoryEvent.starts[key].toFixed(3).replace('.',',')+' → '+last[key]:delta?(Math.round((first[key]-first[delta])*1000)/1000)+' → '+last[key]:m.dG+' + '+m.dH;
+    return {name,unit,qty,movement,rate:t[key],amount:Math.round(qty*t[key]*100)/100};
+  });
+  const groupSum = group => Math.round(group.reduce((s,x)=>s+x.qty*x.rate,0)*100);
+  if (groupSum(items.slice(0,3))!==Math.round(m.water*100) || groupSum(items.slice(3))!==Math.round(m.light*100) || groupSum(items)!==Math.round(m.total*100)) throw Error('Разбивка по тарифам расходится с итогами таблицы. Сверьте строки '+entries.map(r=>r.row).join(', ')+'.');
+  return {month,label:Lbl(month),water:m.water,light:m.light,total:m.total,items,from:dmy(t.from),
+    source:sourceNote || 'Источник: лист «Коммуналка 2025+», '+(entries.length===1?'строка ':'строки ')+entries.map(r=>r.row).join(', ')+'.'};
+}
+
+// This function also runs inside the downloaded, self-contained HTML.
+function renderMonthlyReport(data) {
+  const money = n => n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const rounded = Math.round(data.total).toLocaleString('ru-RU')+' ₽';
+  const file = data.month+' — Коммуналка ЮБ';
+  document.title = file;
+  const parts = data.items;
+  const formula = i => i.qty+' '+i.unit+' × '+money(i.rate)+' ₽/'+i.unit+' = '+money(i.amount)+' ₽';
+  const summary = 'Вода '+money(data.water)+' ₽ + свет '+money(data.light)+' ₽ = '+money(data.total)+' ₽ до округления.';
+  const colors = [['#963a24','#fff0e8'],['#126387','#e6f4ff'],['#6d448c','#f2ebfa'],['#865800','#fff1c9'],['#45457e','#ececfa']];
+  const style = k => '--ink:'+colors[k][0]+';--wash:'+colors[k][1];
+  function node(tag,cls,text) {
+    const el=document.createElement(tag); el.className=cls;
+    if(text!==undefined) el.textContent=text;
+    return el;
+  }
+  const article=document.querySelector('article');
+  const hero=node('header','hero');
+  hero.append(node('div','cap','КОММУНАЛКА ЮБ'),node('strong','report-month',data.label.toUpperCase()),node('h1','','К оплате за воду и свет'),node('div','price',rounded),node('p','formula',summary));
+  const paper=node('div','paper');
+  article.append(hero,paper);
+  const rates=node('div','rates');
+  for(const k of [3,4,0,1,2]) {
+    const i=parts[k], chip=node('div','');chip.style.cssText=style(k);chip.append(node('b','',i.name),node('span','',money(i.rate)+' ₽/'+i.unit));rates.append(chip);
+  }
+  paper.append(node('p','eyebrow','Тарифы с '+data.from),rates);
+  function toggle(button,panel,id) {
+    panel.hidden=true;panel.id=id;button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',id);
+    button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));};
+  }
+  parts.forEach((i,k)=>{
+    if(k===0 || k===3){const section=node('div','section');section.append(node('h2','',k?'Электричество':'Вода и стоки'),node('strong','',money(k?data.light:data.water)+' ₽'));paper.append(section);}
+    const row=node('div','row');row.style.cssText=style(k);
+    const service=node('div','service');service.append(node('b','',i.name),node('span','',k===2?'Горячая + холодная':'Было → стало'));
+    const answer=node('button','answer toggle',money(i.amount)+' ₽');
+    const explain=node('div','explanation');explain.append(node('span','',i.movement+' · '+(k===2?'стоки':'расход')+' '+i.qty+' '+i.unit),node('strong','',formula(i)));
+    toggle(answer,explain,'calc-'+k);
+    row.append(service,node('div','movement',i.movement),node('div','math',i.qty+' '+i.unit+' × '+money(i.rate)),answer);paper.append(row,explain);
+  });
+  paper.append(node('p','note',data.source));
+  const msg=node('div','message-box');const text=node('textarea','');text.readOnly=true;text.rows=7;text.setAttribute('aria-label','Текст для сообщения');
+  text.value=[data.label+'. К оплате '+rounded,...parts.map(i=>i.name+': '+formula(i)),summary].join('\n');
+  const copy=node('button','','Скопировать текст'),status=node('span','');status.setAttribute('role','status');
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(text.value);status.textContent=' Скопировано';}catch{text.focus();text.select();status.textContent=' Текст выделен для копирования';}};
+  msg.append(text,copy,status);
+  const message=node('button','toggle','Для сообщения');toggle(message,msg,'message-box');paper.append(message,msg);
+  function save(blob,ext) {
+    const link=node('a','');const url=URL.createObjectURL(blob);link.href=url;link.download=file+'.'+ext;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  }
+  document.querySelector('#html').onclick=()=>{
+    const clone=document.documentElement.cloneNode(true);clone.querySelector('article').replaceChildren();
+    save(new Blob(['<!doctype html>\n',clone.outerHTML],{type:'text/html;charset=utf-8'}),'html');
+  };
+  document.querySelector('#print').onclick=()=>window.print();
+  document.querySelector('#pdf').onclick=()=>save(pdfPage(),'pdf');
+  // Draw one high-resolution A4 page using local browser fonts, including Cyrillic.
+  function pdfPage(){
+    const canvas=document.createElement('canvas');canvas.width=1488;canvas.height=2105;
+    const ctx=canvas.getContext('2d');ctx.scale(2.5,2.5);
+    function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+    function line(text,x,y,size=12,bold=false,color='#18372e',right=false,maxWidth=525){
+      ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';ctx.fillStyle=color;ctx.textAlign=right?'right':'left';ctx.fillText(text,x,y,maxWidth);
+    }
+    rect(0,0,596,842,'#fffefa');rect(0,0,596,178,'#103e35');
+    line('КОММУНАЛКА ЮБ',32,33,11,true,'#cee1d7');line(data.label.toUpperCase(),32,70,30,true,'#ffda4e');
+    line('К оплате за воду и свет',32,98,16,false,'#ffffff');line(rounded,32,142,41,true,'#ffffff');
+    line(summary,32,164,11,false,'#eef6ef');
+    line('Тарифы с '+data.from,32,204,12,true);
+    [3,4,0,1,2].forEach((k,j)=>{const i=parts[k],x=32+107*j;rect(x,216,102,47,colors[k][1]);line(i.name,x+5,234,10,true,colors[k][0],false,93);line(money(i.rate)+' ₽/'+i.unit,x+5,251,10,false,colors[k][0]);});
+    let y=302;
+    parts.forEach((i,k)=>{
+      if(k===0||k===3){line(k?'Электричество':'Вода и стоки',32,y,19,true);line(money(k?data.light:data.water)+' ₽',563,y,18,true,'#18372e',true);rect(32,y+9,531,1,'#87a392');y+=35;}
+      line(i.name,32,y,14,true,colors[k][0]);line(i.movement,225,y,13);line(money(i.amount)+' ₽',563,y,15,true,'#18372e',true);
+      line((k===2?'Горячая + холодная':'Было → стало')+'   ·   '+formula(i),32,y+20,11);y+=55;
+    });
+    rect(32,y,531,1,'#87a392');line(data.source,32,y+22,10,false,'#475b50');line('К оплате после округления: '+rounded,32,y+52,16,true);
+    const raw=atob(canvas.toDataURL('image/jpeg',0.95).split(',')[1]);const jpg=Uint8Array.from(raw,c=>c.charCodeAt(0));
+    const chunks=[],offsets=[0];let length=0;
+    function append(bytes){if(typeof bytes==='string')bytes=new TextEncoder().encode(bytes);chunks.push(bytes);length+=bytes.length;}
+    function object(n,body){offsets[n]=length;append(n+' 0 obj\n');append(body);append('\nendobj\n');}
+    append('%PDF-1.4\n');object(1,'<< /Type /Catalog /Pages 2 0 R >>');object(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+    object(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /PageImage 4 0 R >> >> /Contents 5 0 R >>');
+    offsets[4]=length;append('4 0 obj\n<< /Type /XObject /Subtype /Image /Width '+canvas.width+' /Height '+canvas.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jpg.length+' >>\nstream\n');append(jpg);append('\nendstream\nendobj\n');
+    const draw='q 595.28 0 0 841.89 0 0 cm /PageImage Do Q';
+    object(5,'<< /Length '+draw.length+' >>\nstream\n'+draw+'\nendstream');
+    const start=length;append('xref\n0 6\n0000000000 65535 f \n');offsets.slice(1).forEach(n=>append(String(n).padStart(10,'0')+' 00000 n \n'));append('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+start+'\n%%EOF');return new Blob(chunks,{type:'application/pdf'});
+  }
+}
+function monthlyDocument(data){
+  const css="*{box-sizing:border-box}body{margin:0;background:#e6ece8;color:#18372e;font:16px/1.4 \"Golos Text\",\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums}main{max-width:960px;margin:24px auto;padding:0 12px}article{background:#fffefa;border-radius:18px;overflow:hidden;box-shadow:0 9px 40px #1b483112}.hero{padding:clamp(21px,4vw,40px);background:#103e35;color:#fffdf0;position:relative;isolation:isolate}.hero:after{content:\"\";position:absolute;right:0;top:0;bottom:0;width:31%;background:repeating-radial-gradient(ellipse at 120% 110%,transparent 0 16px,#7ba58b44 17px 18px,transparent 19px 28px);z-index:-1;mask-image:linear-gradient(90deg,transparent,#000)}.cap{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:750;letter-spacing:.13em;color:#c8dfcb}.cap:before{content:\"\";width:25px;height:3px;background:#b5d586}.hero h1{font-weight:530;letter-spacing:-.035em;font-size:clamp(23px,3.6vw,34px);margin:14px 0 0}.price{font-size:clamp(53px,8vw,78px);line-height:1.08;font-weight:730;letter-spacing:-.055em}.price span{font-size:.6em;color:#ccddc9}.formula{margin:14px 0 0;color:#e1ebdf;font-size:15px}.formula b{color:#fff}.paper{padding:clamp(14px,3vw,30px)}.rates{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rates>div{border-radius:8px;background:var(--wash);padding:8px 10px;color:var(--ink)}.rates b,.rates span{display:block}.rates b{font-size:13px}.rates span{font-weight:650;font-size:17px}.rates small{font-size:11px;font-weight:500}.eyebrow{margin:0 0 8px;font-size:12px;letter-spacing:.045em;color:#486458;font-weight:680}.section{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #354f40;padding:20px 0 6px}.section h2{margin:0;font:600 25px/1.2 Georgia,serif}.section strong{font-size:20px}.row{display:grid;grid-template-columns:1.1fr 1.1fr 1fr .8fr;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #dce4d9}.service b,.service span{display:block}.service b{color:var(--ink);font-size:15px}.service span{font-size:11px;color:#54685b}.movement,.math,.answer{white-space:nowrap}.movement{font-size:15px}.math{font-size:14px}.math b{border-radius:4px;background:var(--wash);color:var(--ink);padding:3px 5px}.answer{text-align:right;font-weight:720}.row i{color:#697d6d;font-style:normal}.foot{display:flex;align-items:start;justify-content:space-between;gap:16px;margin-top:15px}details{font-size:13px;max-width:670px}summary,button{cursor:pointer;color:#305a45}summary{font-weight:650}details p{margin:5px 0}button{background:white;border:1px solid #b7cabb;border-radius:7px;padding:6px 11px;font:inherit;font-size:13px}.note{margin:10px 0 0;color:#526257;font-size:12px}@media(max-width:650px){main{padding:0;margin:0}article{border-radius:0}.hero{padding:18px}.rates{grid-template-columns:repeat(6,1fr)}.rates>div{grid-column:span 2;padding:6px}.rates>div:nth-child(-n+2){grid-column:span 3}.rates span{font-size:15px}.row{grid-template-columns:1fr auto;gap:4px 6px;padding:10px 0}.service{grid-column:1}.service span{display:none}.movement{grid-row:auto;grid-column:2;font-size:13px;text-align:right}.math{font-size:13px}.answer{font-size:15px}.section h2{font-size:22px}.formula{font-size:13px}.section{padding-top:16px}.price{font-size:48px}}@media print{@page{size:A4;margin:11mm}body{background:white}main,article{margin:0;padding:0;box-shadow:none}.hero{padding:18px}.price{font-size:48px}.row{break-inside:avoid}.foot button{display:none}*{print-color-adjust:exact}}\n\n.answer.toggle{color:#1c5546;justify-self:end;font:inherit;font-weight:700;white-space:nowrap;background:#f2f7f2;border:1px solid #b8cec1;border-radius:7px;padding:5px 8px}\n.toggle::after{content:\"▾\";font-size:.72em;margin-left:5px}\n.toggle[aria-expanded=true]::after{content:\"▴\"}\n.explanation,.message-box{margin:6px 0 12px;padding:12px 14px;background:#eef5ef;border-radius:8px;color:#234c3c}\n.explanation strong,.message-box label{display:block}\n.tools{display:flex;align-items:start;gap:5px}\n.message-box textarea{box-sizing:border-box;width:100%;font:inherit;font-size:14px;line-height:1.5;border:1px solid #bdcfc2;border-radius:5px;padding:8px;margin:7px 0}\n@media(max-width:650px){.foot{flex-wrap:wrap}}\n@media print{.tools,.explanation,.message-box{display:none!important}.answer.toggle{border:0;padding:0;background:none;color:inherit}.toggle::after{display:none}}\n\n.report-month{display:table;margin-top:12px;padding-bottom:3px;border-bottom:3px solid #ffda4e;color:#ffda4e;font-size:clamp(28px,4.8vw,46px);font-weight:800;line-height:1.14;letter-spacing:.035em}\n.report-actions{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.report-actions button{font-size:15px;padding:9px 13px}.report-actions button:first-child{background:#17523e;color:white}.paper>.toggle{margin-top:10px}.rates span{font-size:14px}.row .movement{white-space:normal}@media print{.report-actions,.paper>.toggle,.message-box{display:none!important}article{box-shadow:none}.row .answer{display:block}main{max-width:none}}\n";
+  const json=JSON.stringify(data).replace(/</g,'\\u003c');
+  return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Коммуналка ЮБ</title><style>'+css+'</style></head><body><main><div class="report-actions"><button id="pdf">Скачать PDF</button><button id="print">Печать</button><button id="html">Скачать HTML</button></div><article></article></main><script>('+renderMonthlyReport.toString()+')('+json+');<\/script></body></html>';
+}
+function openMonthlyReport(month){
+  let doc;
+  try{doc=monthlyDocument(monthReport(month));}catch(e){alert(e.message);return;}
+  const box=document.createElement('dialog');box.className='monthly-dialog';
+  const back=document.createElement('button');back.textContent='← В историю';back.onclick=()=>box.close();
+  const frame=document.createElement('iframe');frame.title='Отчёт за '+Lbl(month);frame.srcdoc=doc;
+  box.append(back,frame);document.body.append(box);box.addEventListener('close',()=>box.remove(),{once:true});box.showModal();
+}
+
+/* Историческое событие по акту от 13.12.2026; сохраняется после декабрьского ввода. */
+
+function waterHistoryCard(){
+  const e=D.waterHistoryEvent;
+  const meters=e.meters.map(m=>`<div class="water-event-meter ${m.cls}"><h4>💧 ${m.name}</h4>
+    <div class="water-event-pair"><section><b>Старый · ${D.waterHistoryEvent.oldModel}</b><small>Заводской №</small><strong>${m.old}</strong>
+    <small>При снятии, м³</small><strong>${m.last}</strong><small>Срок поверки</small>${m.oldDue}</section>
+    <section><b>Новый · ${D.waterHistoryEvent.newModel}</b><small>Заводской №</small><strong>${m.fresh}</strong>
+    <small>При установке, м³</small><strong>${m.start}</strong><small>Следующая поверка</small>${m.due}</section></div>
+    <div class="water-event-carry">Расход до замены — ${m.carry} м³</div></div>`).join('');
+  return `<details class="water-event"><summary><span aria-hidden="true">🔧</span><span><b>Замена двух счётчиков</b><small>${e.date} · ХВС и ГВС</small></span></summary>
+    <div class="water-event-body"><p>Дата замены — <b>${e.date}</b><br>Установщик — ${e.company}</p>${meters}<div class="water-event-total">Всего до замены — ${D.waterHistoryEvent.total} м³</div></div></details>`;
+}
+
+function desktopHistoryTable(M,compact=false){
+  const shown=compact?M.slice(0,7):M;
+  const rows=shown.map((m,i)=>{
+    const year=m.month.slice(0,4), group=!compact&&(!i||!shown[i-1].month.startsWith(year))?'<tr class="desk-year"><td colspan="8">'+year+'</td></tr>':'';
+    const pending=m.month===D.today.slice(0,7),recorded=m.has&&!m.notice;
+    const values=recorded?[m.dG,m.dH,m.d1,m.d2].map(v=>'<td class="num">'+v+'</td>').join(''):'<td colspan="4" class="muted">'+(m.notice?'По уведомлению':pending?'Ожидаем показания':'Нет данных')+'</td>';
+    const action=m.has?'<button class="report-link" data-report="'+m.month+'">Открыть отчёт →</button>':pending?'<button class="report-link" data-go="input">Ввести показания</button>':'';
+    return group+'<tr class="'+(pending?'desk-current':'')+'"><td><b>'+Lbl(m.month)+'</b>'+(m.check&&!m.notice?'<small class="chip b">'+m.check+'</small>':'')+'</td>'+values+'<td><b class="num">'+(m.has?rub(m.total):'—')+'</b></td><td>'+(m.has?monthPaymentControl(m):'—')+'</td><td>'+action+'</td></tr>'+(m.month===D.waterHistoryEvent.month?'<tr class="desk-event"><td colspan="8">'+waterHistoryCard()+'</td></tr>':'');
+  }).join('');
+  return '<section class="desktop-history-table"><header class="history-heading"><h2>'+(compact?'Последние месяцы':'История расходов')+'</h2>'+(compact?'<button class="btn" data-go="history">Вся история →</button>':'')+'</header><table><thead><tr><th>Месяц</th><th>ГВС, м³</th><th>ХВС, м³</th><th>Т1, кВт·ч</th><th>Т2, кВт·ч</th><th>К оплате</th><th>Оплата</th><th>Отчёт</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+}
+function dashboardMonths(){
+  const M=months().slice().reverse();
+  [D.today.slice(0,7),D.waterHistoryEvent.month].forEach(month=>{if(!M.some(m=>m.month===month))M.push({month,has:false})});
+  return M.sort((a,b)=>b.month.localeCompare(a.month));
+}
+
+function history(){
+  const M = months().slice().reverse();
+  const current = D.today.slice(0,7);
+  if (!M.some(m => m.month === current)) {
+    M.push({month:current, has:false});
+    M.sort((a,b)=>b.month.localeCompare(a.month));
+  }
+  if (!M.some(m=>m.month===D.waterHistoryEvent.month)) {
+    M.push({month:D.waterHistoryEvent.month,has:false});
+    M.sort((a,b)=>b.month.localeCompare(a.month));
+  }
+  if(desktopMode.matches)return `<div class="top"><b>📅 История</b><span>${M.length} мес.</span></div>`+desktopHistoryTable(M);
+  const rows = M.map((m,i)=>{
+    const year=m.month.slice(0,4), activeYear=year===current.slice(0,4);
+    const yearHeader = i && M[i-1].month.startsWith(year) ? '' :
+      `<h3 class="history-year ${activeYear?'active':''}"><b>${year}</b><small>${activeYear?'Текущий год':''}</small></h3>`;
+    const now=m.month===current, recorded=m.has&&!m.notice;
+    return `${yearHeader}<div class="hi-row ${now?'current-month':''}">
+      <b>${now?'<span class="month-now">ТЕКУЩИЙ МЕСЯЦ</span>':''}${now?Lbl(m.month).toUpperCase():Lbl(m.month)}</b>
+      <span class="s num">${recorded?rub(m.total):'—'}</span>
+      ${recorded?`<small>💧 ГВС ${m.dG} · ХВС ${m.dH} м³　⚡ Т1 ${m.d1} · Т2 ${m.d2} кВт·ч</small>`:
+        `<div class="no-history">${m.notice?'Нет данных в сохранённой истории':'Нет данных в истории'}${m.notice?' · По уведомлению — '+rub(m.total):''}</div>`}
+      ${m.check&&!m.notice?'<span class="chip b">'+m.check+'</span>':''}
+      ${m.has?`<div class="history-actions"><button class="report-link" data-report="${m.month}">Открыть отчёт →</button>${monthPaymentControl(m)}</div>`:''}
+    </div>${m.month===D.waterHistoryEvent.month?waterHistoryCard():''}`;
+  });
+  return `<div class="top"><b>📅 История</b><span>${M.length} мес.</span></div><div class="hist">${rows.join('')}</div>`;
+}
+
+/* ---------- отрисовка и события ---------- */
+const desktopMode=window.matchMedia("(min-width:900px)");
+desktopMode.addEventListener("change",()=>{if(D&&(view==="home"||view==="history")) render();});
+function render(){
+  $("#app").dataset.view=view;
+  const V = {home, input, tariffs, history};
+  $('#app').innerHTML = V[view]();
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===view));
+  window.scrollTo(0,0);
+  if (view==='history'||(view==='home'&&desktopMode.matches)) bindPayments();
+  if (view==='history'||(view==='home'&&desktopMode.matches)) document.querySelectorAll('[data-report]').forEach(btn=>btn.onclick=()=>openMonthlyReport(btn.dataset.report));
+  if (view==='tariffs'){
+    bindTariffAnalytics();
+    const sel = $('#cm'); sel.onchange = ()=>{ calcM = sel.value; render(); const c = $('.calc'); if (c) c.scrollIntoView(); };
+    [0,1,2,3].forEach(i=>$('#cv'+i).addEventListener('input', calcRun)); calcRun();
+  }
+  if (view==='input'){ ['gvs','hvs','t1','t2'].forEach(k=>$('#in_'+k).addEventListener('input', preview)); $('#saveBtn').onclick = ()=>save(false); }
+  if (view==='home'){
+
+    const cols = $('#cols'); if (cols) cols.onclick = e=>{ const k = e.target.dataset && e.target.dataset.k; if (!k) return; selCol = k;
+      const m = months().find(x=>x.month===k); cols.querySelectorAll('div').forEach(x=>x.classList.toggle('sel', x.dataset.k===k));
+      $('#tip').innerHTML = m&&m.has ? `<b>${Lbl(k)}:</b> ${rub(m.total)} · 💧 ${rub(m.water)} · ⚡ ${rub(m.light)}` : `${Lbl(k)}: нет данных`; };
+  }
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{ view=b.dataset.go; render(); });
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ view=b.dataset.v; render(); });
+
+function save(force){
+  const v = {}; ['gvs','hvs','t1','t2'].forEach(k=>v[k]=Number($('#in_'+k).value.replace(',','.')));
+  const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = '⏳ Сохраняю…';
+  call('saveReadings',[v, force], res=>{
+    if (res.ok){ D = res.data; view = 'home'; render();
+      $('#app').insertAdjacentHTML('afterbegin', `<div class="msg ok">✅ ${Lbl(res.month)} записан: ${rub(res.saved.total)}. Письмо с суммой отправлено.</div>`); return; }
+    if (res.code==='DUP' && confirm(res.msg)) return save(true);
+    $('#msg').innerHTML = `<div class="msg bad">${res.msg}</div>`; btn.disabled=false; btn.textContent='💾 Сохранить';
+  });
+}
+
+function call(fn,args,ok){
+  window.yubRPC(fn,args).then(ok).catch(error=>{
+    const message=document.createElement('div');message.className='msg bad';
+    message.textContent='Ошибка: '+error.message;$('#app').prepend(message);
+    const button=$('#saveBtn');if(button){button.disabled=false;button.textContent='💾 Сохранить';}
+  });
+}
+window.yubStart=data=>{ D=data;view='home';render();document.querySelector('nav').hidden=false; };
+window.yubReset=()=>{D=null;paymentDrafts.clear();document.querySelector('nav').hidden=true;$('#app').replaceChildren();};
+</script>
+<script type="module" src="./pages-auth.js"></script>
+</body>
+</html>

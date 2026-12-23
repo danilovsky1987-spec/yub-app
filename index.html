@@ -292,6 +292,11 @@ nav[hidden],#yub-session[hidden]{display:none!important}.yub-login{max-width:440
   <button data-v="history"><i>📅</i>История</button>
 </nav>
 
+<script id="tariff-audit" type="application/json">
+[
+  {"from":"2026-10-01","through":"2026-12","checked":"2026-12-23","gvs":377.80,"hvs":73.79,"sew":60.24,"t1":10.11,"t2":4.61,"sources":["https://www.mosvodokanal.ru/forabonents/tariffs/","https://www.moek.ru/d/textpage/6d/109/tarifnoe-menyu-pao-moehk-na-2026-2028g_-utv.-na-sajt.pdf","https://www.mos.ru/upload/documents/docs/5117/Prikazot24122025_DPR-TR-407_25-ghvb1.pdf"]}
+]
+</script>
 <script>
 const MN = ['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
 const MS = ['Я','Ф','М','А','М','И','И','А','С','О','Н','Д'];
@@ -330,6 +335,53 @@ function months(){
   });
   return Object.values(map).sort((a,b)=>a.month<b.month?-1:1);
 }
+const auditNode = document.getElementById('tariff-audit');
+let tariffChecks = JSON.parse(auditNode.textContent);
+
+async function refreshTariffs() {
+  if (!window.yubRPC) return;
+  try {
+    const response = await fetch('./index.html', {cache:'no-store', signal:AbortSignal.timeout(6000)});
+    if (!response.ok) throw Error('Проверка недоступна');
+    const html = await response.text();
+    const marker = auditNode.outerHTML.split('>')[0]+'>';
+    const payload = html.split(marker)[1]?.split('<')[0];
+    const checks = JSON.parse(payload);
+    if (!Array.isArray(checks)) throw Error('Нет результатов');
+    tariffChecks = checks;
+  } catch {
+    tariffChecks = [];
+  }
+}
+
+function checkRates(month, rates, quantities) {
+  const today = new Date(Date.now()+10800000).toISOString().slice(0,10);
+  const due = today.slice(0,8)+(today.slice(8)<'15' ? '01' : '15');
+  const unknown = {state:'unknown',text:'Актуальность тарифов не подтверждена'};
+  const record = tariffChecks.findLast(r => r && r.from<=month+'-01' && r.through>=month);
+  if (!record || !rates || !/^\d{4}-\d{2}-\d{2}$/.test(record.checked) || record.checked>today ||
+      record.checked < (month>=today.slice(0,7) ? due : month+'-01') ||
+      !analyticsKeys.every(k=>Number.isFinite(record[k]) && record[k]>0 && Number.isFinite(rates[k]))) return unknown;
+  const date = dmy(record.checked);
+  const changes = analyticsKeys.filter(k=>rates[k]!==record[k]);
+  if (!changes.length) return {state:'ok',text:'Тарифы проверены '+date};
+  const diff = changes.map(k=>SERV[k].name+' '+dec(rates[k])+' → '+dec(record[k])).join(' · ');
+  const amount = tariff => cost(tariff,...quantities).s;
+  const effect = quantities ? 'При том же расходе '+dec(amount(rates))+' → '+dec(amount(record))+' ₽' : '';
+  return {state:'changed',text:'Тарифы изменились · требуется подтверждение · '+date,diff,effect};
+}
+
+function tariffNotice(){
+  const month=D.today.slice(0,7);
+  const last=months().filter(m=>m.has).at(-1);
+  const q=last && [last.dG,last.dH,last.d1,last.d2];
+  const result=checkRates(month,tariffFor(month),q);
+  const color={ok:'#176343',changed:'#885600',unknown:'#a42f24'}[result.state];
+  const detail=result.diff ? '<div>'+result.diff+'</div>' : '';
+  const costLine=result.effect ? '<div>'+result.effect+' · расход за '+lbl(last.month)+'</div>' : '';
+  return '<div role="status" style="grid-column:1/-1;padding:10px 0;color:'+color+'"><b>'+result.text+'</b>'+detail+costLine+'</div>';
+}
+
 function tariffFor(k){ let t = D.tariffs[0]; D.tariffs.forEach(x=>{ if (x.from <= k+'-01') t = x; }); return t; }
 function cost(t,g,x,a,b){ const w=g*t.gvs+x*t.hvs+(g+x)*t.sew, e=a*t.t1+b*t.t2; return {w, e, s:w+e}; }
 function lastFilled(){ const f = D.rows.filter(r=>r.gvs!=null); return f[f.length-1]; }
@@ -588,6 +640,7 @@ function tariffs(){
   return `
   <div class="top"><b>📈 Тарифы</b><span>Москва</span></div>
   <h1 class="th">Москва, с ${curLbl}</h1>
+  ${tariffNotice()}
   <div class="grp"><b>💧 Вода</b>${wImp?`<em title="ваш расход за ${lbl(L.month)}">${wImp}</em>`:''}</div>
   <div class="tqs">${card('gvs')}${card('hvs')}${card('sew')}</div>
   <div class="grp"><b>⚡ Свет</b>${eImp?`<em title="ваш расход за ${lbl(L.month)}">${eImp}</em>`:''}</div>
@@ -770,6 +823,12 @@ function renderMonthlyReport(data) {
   hero.append(node('div','cap','КОММУНАЛКА ЮБ'),node('strong','report-month',data.label.toUpperCase()),node('h1','',heading),price,breakdown);
   const paper=node('div','paper');
   article.append(hero,paper);
+  const audit=data.audit;
+  const auditColor={ok:'#176343',changed:'#885600',unknown:'#a42f24'}[audit.state];
+  const notice=node('div','',audit.text);
+  notice.style.cssText='margin-bottom:10px;font-size:14px;font-weight:600;color:'+auditColor;
+  for(const line of [audit.diff,audit.effect]) if(line) notice.append(node('div','',line));
+  paper.append(notice);
   const rates=node('div',waterOnly?'rates water-only':'rates');
   for(const k of tariffOrder) {
     const i=parts[k], chip=node('div',''), value=node('span','',money(i.rate)+' ');
@@ -780,6 +839,8 @@ function renderMonthlyReport(data) {
   }
   paper.append(node('p','eyebrow','Тарифы с '+data.from),rates);
   const messageLines=[data.label+'. '+heading+' — '+rounded+'.'];
+  messageLines.push(audit.text);
+  if (audit.diff) messageLines.push(audit.diff,audit.effect);
   if (swapNote) messageLines.push(swapNote);
   parts.forEach((item,k)=>{
     if(k===0 || k===3){
@@ -920,6 +981,13 @@ function renderMonthlyReport(data) {
       rect(32,y+14,531,0.6,'#dce4d9');
       y+=35;
     });
+    line(audit.text,32,y+3,11,true,auditColor);
+    if(audit.diff){
+      line(audit.diff,32,y+19,10,false,auditColor);
+      line(audit.effect,32,y+34,10,false,auditColor);
+      y+=32;
+    }
+    y+=17;
     line(data.source,32,y+3,10,false,'#475b50');
     line('К оплате после округления — '+rounded,32,y+32,16,true);
     const raw=atob(canvas.toDataURL('image/jpeg',0.95).split(',')[1]);const jpg=Uint8Array.from(raw,c=>c.charCodeAt(0));
@@ -976,10 +1044,15 @@ function monthlyDocument(data){
 .rates span{font-size:16px}.rates>div{min-width:0}.foot>.toggle{white-space:nowrap}
 @media(max-width:720px){.rates:not(.water-only){grid-template-columns:repeat(6,1fr)}.rates:not(.water-only)>div{grid-column:span 2}.rates:not(.water-only)>div:nth-child(-n+2){grid-column:span 3}.rates span{font-size:14px}}
 @media print{.foot,.report-actions,.message-box,.explanation{display:none!important}.section{break-after:avoid}.paper{padding:12px}.rates span{font-size:13px}.row{padding:8px 0}}`;
-  const json=JSON.stringify(data).replace(/</g,'\\u003c');
+  const q = data.items.map(item=>item.qty);
+  const audit = checkRates(data.month,tariffFor(data.month),[q[0],q[1],q[3]||0,q[4]||0]);
+  const json=JSON.stringify({...data,audit}).replace(/</g,'\\u003c');
   return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Коммуналка ЮБ</title><style>'+css+'</style></head><body><main><div class="report-actions"><button id="pdf">Скачать PDF</button><button id="print">Печать</button><button id="html">Скачать HTML</button></div><article></article></main><script>('+renderMonthlyReport.toString()+')('+json+');<\/script></body></html>';
 }
-function openMonthlyReport(month,draft=null){
+async function openMonthlyReport(month,draft=null){
+  const session = D;
+  await refreshTariffs();
+  if (!D || session!==D || document.querySelector('.monthly-dialog')) return;
   let doc;
   try{doc=monthlyDocument(monthReport(month,draft));}catch(e){alert(e.message);return;}
   const box=document.createElement('dialog');box.className='monthly-dialog';

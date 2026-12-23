@@ -46,6 +46,8 @@ h2{font:700 15px var(--display);margin:6px 0 0}
 .mlab{display:flex;gap:5px;font-size:10px;color:var(--muted);margin-top:4px}
 .mlab span{flex:1;text-align:center}
 .tip{font-size:13px;margin-top:8px;min-height:20px}
+#previewReport[hidden]{display:none!important}
+#previewReport{background:#16523f;margin-bottom:10px}
 .btn{display:block;width:100%;border:0;border-radius:16px;padding:14px;font:700 16px var(--body);background:var(--accent);color:#fff;cursor:pointer}
 .btn.alt{background:var(--soft);color:var(--fg)}
 .btn:disabled{opacity:.5}
@@ -461,7 +463,7 @@ function input(){
   <div class="res" id="pres"></div>
   <div class="sum"><small>Будет к оплате</small><div class="v num" id="pv">—</div><small id="pvs">введите показания</small></div>
   <div id="msg"></div>
-  <button class="btn" id="saveBtn" disabled>💾 Сохранить</button>`;
+  <button type="button" class="btn" id="previewReport" hidden>Открыть отчёт</button><button class="btn" id="saveBtn" disabled>💾 Сохранить</button>`;
 }
 
 function preview(){
@@ -482,6 +484,7 @@ function preview(){
   });
   const btn = $('#saveBtn');
   if(D.replacement&&!D.replacement.installed){ok=false;$('#msg').textContent='Сначала установите событие замены в таблице.';}
+  bindReportPreview(L,d,ok);
   if (!all || !ok){ $('#pres').innerHTML=''; $('#pv').textContent='—'; $('#pvs').textContent = ok?'введите все 4 числа':'исправьте показания'; btn.disabled = true; return; }
   const c = cost(tariffFor(D.target), ...d);
   const M = months().filter(m=>m.has), L2 = M[M.length-1];
@@ -646,41 +649,90 @@ function calcRun(){
     <div class="r s"><small>Тариф с ${dmy(t.from)}</small><b>${rub(c.s)}</b></div>`;
 }
 
-function monthReport(month, sourceNote = '') {
-  const m = months().find(item => item.month === month && item.has);
-  if (!m) throw Error('Начисления за месяц ещё не заполнены.');
+function monthReport(month, draft = null) {
   const entries = D.rows.filter(row => row.month === month && Number.isFinite(row.total));
-  const t = tariffFor(month);
+  const totals = months().find(item => item.month === month && item.has);
+  if (!draft && !totals) throw Error('Начисления за месяц ещё не заполнены.');
+  if (draft && entries.length) throw Error('За этот месяц уже есть отчёт в истории.');
+  if (draft) entries.push(draft);
+  const first = entries[0], last = entries[entries.length-1];
+  const waterOnly = Boolean(draft && draft.t1 == null);
+  const tariff = tariffFor(month);
+  if (!tariff || tariff.from > month+'-01' || entries.some(r => r.tariffFrom && r.tariffFrom !== tariff.from)) {
+    throw Error('Проверьте дату тарифа в таблице.');
+  }
   const meters = [
     ['Горячая вода','gvs','dGvs','м³'], ['Холодная вода','hvs','dHvs','м³'],
-    ['Водоотведение','sew',null,'м³'], ['Свет днём · Т1','t1','dT1','кВт·ч'], ['Свет ночью · Т2','t2','dT2','кВт·ч']
+    ['Водоотведение','sew',null,'м³'], ['Дневной свет','t1','dT1','кВт·ч'], ['Ночной свет','t2','dT2','кВт·ч']
   ];
-  const first = entries[0], last = entries[entries.length-1];
-  if (!t || t.from > month+'-01' || entries.some(r => r.tariffFrom && r.tariffFrom !== t.from)) throw Error('Проверьте дату тарифа в таблице.');
-  const items = meters.map(([name,key,delta,unit]) => {
-    if (!Number.isFinite(t[key]) || (delta && entries.some(r=>!Number.isFinite(r[delta]) || !Number.isFinite(r[key]) || r[delta]<0))) throw Error('Для отчёта нужны полные показания, расход и тарифы.');
-    const qty = delta ? entries.reduce((sum,r)=>sum+r[delta],0) : m.dG+m.dH;
-    const changed=first.swap && (key==='gvs'||key==='hvs');
-    const end=D.waterHistoryEvent.ends[key];
-    const prev=changed?D.rows.find(r=>r.row===first.row-1):null;
-    const movement=changed&&prev?prev[key]+' → '+end+'; '+D.waterHistoryEvent.starts[key].toFixed(3).replace('.',',')+' → '+last[key]:delta?(Math.round((first[key]-first[delta])*1000)/1000)+' → '+last[key]:m.dG+' + '+m.dH;
-    return {name,unit,qty,movement,rate:t[key],amount:Math.round(qty*t[key]*100)/100};
+  const event = first.swap && month === D.waterHistoryEvent.month ? D.waterHistoryEvent : null;
+  const previous = event && (draft ? draft.previous : D.rows.find(r => r.row === first.row-1));
+  const roundVolume = n => Math.round(n*1000)/1000;
+  const items = [];
+  for (const [name,key,delta,unit] of meters.slice(0,waterOnly ? 3 : 5)) {
+    const rate = tariff[key];
+    if (!Number.isFinite(rate) || (delta && entries.some(r => !Number.isFinite(r[delta]) || !Number.isFinite(r[key]) || r[delta] < 0))) {
+      throw Error('Для отчёта нужны показания, расход и тарифы.');
+    }
+    const qty = roundVolume(delta ? entries.reduce((sum,r)=>sum+r[delta],0) : items[0].qty+items[1].qty);
+    const item = {name,unit,qty,rate,amount:Math.round(qty*rate*100)/100};
+    if (event && (key==='gvs' || key==='hvs')) {
+      const oldStart = previous && previous[key], oldEnd = event.ends[key], newStart = event.starts[key];
+      const before = roundVolume(oldEnd-oldStart), after = roundVolume(last[key]-newStart);
+      if (!Number.isFinite(oldStart) || before<0 || after<0 || roundVolume(before+after)!==qty) {
+        throw Error('Проверьте показания до и после замены счётчиков.');
+      }
+      item.swap = {oldStart,oldEnd,newStart,newEnd:last[key],before,after};
+    } else if (delta) {
+      item.start = roundVolume(first[key]-first[delta]);
+      item.end = last[key];
+    }
+    items.push(item);
+  }
+  const sum = group => group.reduce((s,item)=>s+item.qty*item.rate,0);
+  const water = sum(items.slice(0,3)), light = sum(items.slice(3)), total = water+light;
+  const calculated = {water,light,total};
+  if (totals && Object.keys(calculated).some(k => Math.round(calculated[k]*100)!==Math.round(totals[k]*100))) {
+    throw Error('Разбивка по тарифам расходится с итогами таблицы. Сверьте строки '+entries.map(r=>r.row).join(', ')+'.');
+  }
+  return {month,label:Lbl(month),water,light,total,items,from:dmy(tariff.from),swapDate:event?.date,
+    source:draft ? 'Расчёт по введённым показаниям.' : 'Источник — лист «Коммуналка 2025+», '+(entries.length===1?'строка ':'строки ')+entries.map(r=>r.row).join(', ')+'.'};
+}
+
+function bindReportPreview(previous, usage, valid) {
+  const button = $('#previewReport');
+  const numbers = ['gvs','hvs','t1','t2'].map(key => {
+    const text = $('#in_'+key).value.trim();
+    return text ? Number(text.replace(',','.')) : null;
   });
-  const groupSum = group => Math.round(group.reduce((s,x)=>s+x.qty*x.rate,0)*100);
-  if (groupSum(items.slice(0,3))!==Math.round(m.water*100) || groupSum(items.slice(3))!==Math.round(m.light*100) || groupSum(items)!==Math.round(m.total*100)) throw Error('Разбивка по тарифам расходится с итогами таблицы. Сверьте строки '+entries.map(r=>r.row).join(', ')+'.');
-  return {month,label:Lbl(month),water:m.water,light:m.light,total:m.total,items,from:dmy(t.from),
-    source:sourceNote || 'Источник: лист «Коммуналка 2025+», '+(entries.length===1?'строка ':'строки ')+entries.map(r=>r.row).join(', ')+'.'};
+  const [gvs,hvs,t1,t2] = numbers;
+  const waterOnly = t1===null && t2===null;
+  button.hidden = !valid || gvs===null || hvs===null || (t1===null)!==(t2===null) ||
+    months().some(m => m.month===D.target && m.has);
+  if (button.hidden) return;
+  const [dGvs,dHvs,dT1,dT2] = usage;
+  const swap = D.target===D.waterHistoryEvent.month;
+  button.textContent = waterOnly ? 'Открыть отчёт за воду' : 'Открыть отчёт за воду и свет';
+  button.onclick = () => openMonthlyReport(D.target, {gvs,hvs,t1,t2,dGvs,dHvs,dT1,dT2,swap,previous});
 }
 
 // This function also runs inside the downloaded, self-contained HTML.
 function renderMonthlyReport(data) {
   const money = n => n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const reading = (n,digits=0) => n.toLocaleString('ru-RU',{minimumFractionDigits:digits,maximumFractionDigits:3});
   const rounded = Math.round(data.total).toLocaleString('ru-RU')+' ₽';
   const file = data.month+' — Коммуналка ЮБ';
   document.title = file;
   const parts = data.items;
-  const formula = i => i.qty+' '+i.unit+' × '+money(i.rate)+' ₽/'+i.unit+' = '+money(i.amount)+' ₽';
-  const summary = 'Вода '+money(data.water)+' ₽ + свет '+money(data.light)+' ₽ = '+money(data.total)+' ₽ до округления.';
+  const waterOnly = parts.length===3;
+  const heading = waterOnly ? 'К оплате за воду и водоотведение' : 'К оплате за воду и свет';
+  const subtotal = waterOnly ? 'Вода '+money(data.water-parts[2].amount)+' + водоотведение '+money(parts[2].amount)
+    : 'Вода '+money(data.water)+' + свет '+money(data.light);
+  const summary = subtotal+' = '+money(data.total)+' ₽ до округления';
+  const formula = i => reading(i.qty)+' '+i.unit+' × '+money(i.rate)+' ₽/'+i.unit+' = '+money(i.amount)+' ₽';
+  const tariffOrder = waterOnly ? [0,1,2] : [3,4,0,1,2];
+  const tariffNames = ['Горячая вода','Холодная вода','Стоки','Т1 · день','Т2 · ночь'];
+  const swapNote = data.swapDate ? data.swapDate+' заменили оба счётчика. Учтён расход до и после замены.' : '';
   const colors = [['#963a24','#fff0e8'],['#126387','#e6f4ff'],['#6d448c','#f2ebfa'],['#865800','#fff1c9'],['#45457e','#ececfa']];
   const style = k => '--ink:'+colors[k][0]+';--wash:'+colors[k][1];
   function node(tag,cls,text) {
@@ -688,36 +740,111 @@ function renderMonthlyReport(data) {
     if(text!==undefined) el.textContent=text;
     return el;
   }
+  function movements(item,index) {
+    const swap = item.swap;
+    if (swap) return [
+      ['Старый',reading(swap.oldStart)+' → '+reading(swap.oldEnd,3)],
+      ['Новый',reading(swap.newStart,3)+' → '+reading(swap.newEnd,3)]
+    ];
+    if (index===2) return [['',reading(parts[0].qty)+' м³ + '+reading(parts[1].qty)+' м³']];
+    return [['',item.movement || reading(item.start)+' → '+reading(item.end)]];
+  }
+  function toggle(button,panel,id) {
+    panel.hidden=true;
+    panel.id=id;
+    button.setAttribute('aria-expanded','false');
+    button.setAttribute('aria-controls',id);
+    button.onclick=()=>{
+      panel.hidden=!panel.hidden;
+      button.setAttribute('aria-expanded',String(!panel.hidden));
+    };
+  }
   const article=document.querySelector('article');
   const hero=node('header','hero');
-  hero.append(node('div','cap','КОММУНАЛКА ЮБ'),node('strong','report-month',data.label.toUpperCase()),node('h1','','К оплате за воду и свет'),node('div','price',rounded),node('p','formula',summary));
+  const price=node('div','price',rounded.slice(0,-1));
+  price.append(node('span','','₽'));
+  const breakdown=node('p','formula');
+  for (const part of summary.split(/([\d\s\u00a0]+,\d{2}(?: ₽)?)/)) {
+    breakdown.append(/\d/.test(part) ? node('b','',part) : part);
+  }
+  hero.append(node('div','cap','КОММУНАЛКА ЮБ'),node('strong','report-month',data.label.toUpperCase()),node('h1','',heading),price,breakdown);
   const paper=node('div','paper');
   article.append(hero,paper);
-  const rates=node('div','rates');
-  for(const k of [3,4,0,1,2]) {
-    const i=parts[k], chip=node('div','');chip.style.cssText=style(k);chip.append(node('b','',i.name),node('span','',money(i.rate)+' ₽/'+i.unit));rates.append(chip);
+  const rates=node('div',waterOnly?'rates water-only':'rates');
+  for(const k of tariffOrder) {
+    const i=parts[k], chip=node('div',''), value=node('span','',money(i.rate)+' ');
+    chip.style.cssText=style(k);
+    value.append(node('small','','₽/'+i.unit));
+    chip.append(node('b','',tariffNames[k]),value);
+    rates.append(chip);
   }
   paper.append(node('p','eyebrow','Тарифы с '+data.from),rates);
-  function toggle(button,panel,id) {
-    panel.hidden=true;panel.id=id;button.setAttribute('aria-expanded','false');button.setAttribute('aria-controls',id);
-    button.onclick=()=>{panel.hidden=!panel.hidden;button.setAttribute('aria-expanded',String(!panel.hidden));};
-  }
-  parts.forEach((i,k)=>{
-    if(k===0 || k===3){const section=node('div','section');section.append(node('h2','',k?'Электричество':'Вода и стоки'),node('strong','',money(k?data.light:data.water)+' ₽'));paper.append(section);}
-    const row=node('div','row');row.style.cssText=style(k);
-    const service=node('div','service');service.append(node('b','',i.name),node('span','',k===2?'Горячая + холодная':'Было → стало'));
-    const answer=node('button','answer toggle',money(i.amount)+' ₽');
-    const explain=node('div','explanation');explain.append(node('span','',i.movement+' · '+(k===2?'стоки':'расход')+' '+i.qty+' '+i.unit),node('strong','',formula(i)));
+  const messageLines=[data.label+'. '+heading+' — '+rounded+'.'];
+  if (swapNote) messageLines.push(swapNote);
+  parts.forEach((item,k)=>{
+    if(k===0 || k===3){
+      const section=node('div','section');
+      section.append(node('h2','',k?'Электричество':'Вода и стоки'),node('strong','',money(k?data.light:data.water)+' ₽'));
+      paper.append(section);
+      if(k===0 && swapNote) paper.append(node('p','event',swapNote));
+    }
+    const row=node('div','row');
+    row.style.cssText=style(k);
+    const service=node('div','service');
+    const caption=item.swap?'Показания, м³':k===2?'Горячая + холодная':'Было → стало';
+    service.append(node('b','',item.name),node('span','',caption));
+    const meter=node('div','movement');
+    const lines=movements(item,k);
+    for(const [label,values] of lines) {
+      const line=node('div','');
+      if(label) line.append(node('small','',label));
+      line.append(values);
+      meter.append(line);
+    }
+    const math=node('div','math');
+    math.append(node('b','',reading(item.qty)+' '+item.unit),' × '+money(item.rate));
+    const answer=node('button','answer toggle',money(item.amount)+' ₽');
+    answer.setAttribute('aria-label',item.name+', '+answer.textContent+'. Расчёт');
+    const explain=node('div','explanation');
+    if(item.swap){
+      const s=item.swap;
+      explain.append(
+        node('div','','До замены '+reading(s.oldEnd,3)+' − '+reading(s.oldStart)+' = '+reading(s.before,3)+' м³'),
+        node('div','','После замены '+reading(s.newEnd,3)+' − '+reading(s.newStart,3)+' = '+reading(s.after,3)+' м³'),
+        node('div','','Всего '+reading(s.before,3)+' + '+reading(s.after,3)+' = '+reading(item.qty)+' м³')
+      );
+    } else {
+      explain.append(node('div','',lines[0][1]+' · '+(k===2?'стоки':'расход')+' '+reading(item.qty)+' '+item.unit));
+    }
+    explain.append(node('strong','',formula(item)));
     toggle(answer,explain,'calc-'+k);
-    row.append(service,node('div','movement',i.movement),node('div','math',i.qty+' '+i.unit+' × '+money(i.rate)),answer);paper.append(row,explain);
+    row.append(service,meter,math,answer);
+    paper.append(row,explain);
+    messageLines.push('',item.name+' — '+formula(item));
+    if(k!==2) for(const [label,values] of lines) messageLines.push((label?label+' ':'')+values+' '+item.unit);
   });
-  paper.append(node('p','note',data.source));
-  const msg=node('div','message-box');const text=node('textarea','');text.readOnly=true;text.rows=7;text.setAttribute('aria-label','Текст для сообщения');
-  text.value=[data.label+'. К оплате '+rounded,...parts.map(i=>i.name+': '+formula(i)),summary].join('\n');
-  const copy=node('button','','Скопировать текст'),status=node('span','');status.setAttribute('role','status');
-  copy.onclick=async()=>{try{await navigator.clipboard.writeText(text.value);status.textContent=' Скопировано';}catch{text.focus();text.select();status.textContent=' Текст выделен для копирования';}};
+  const foot=node('div','foot');
+  const note=node('details','');
+  note.append(node('summary','',swapNote?'Как учтена замена счётчиков':'Где проверить исходные цифры'));
+  if(swapNote) note.append(node('p','','Из конечных показаний старых приборов вычли показания за предыдущий месяц. Из показаний новых приборов вычли значения при установке. Оба расхода сложили.'));
+  note.append(node('p','',data.source));
+  const msg=node('div','message-box');
+  const text=node('textarea','');
+  text.readOnly=true;
+  text.rows=10;
+  text.setAttribute('aria-label','Текст для сообщения');
+  text.value=messageLines.concat('',summary).join('\n');
+  const copy=node('button','','Скопировать текст'),status=node('span','');
+  status.setAttribute('role','status');
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(text.value);status.textContent=' Скопировано';}
+    catch{text.focus();text.select();status.textContent=' Текст выделен для копирования';}
+  };
   msg.append(text,copy,status);
-  const message=node('button','toggle','Для сообщения');toggle(message,msg,'message-box');paper.append(message,msg);
+  const message=node('button','toggle','Для сообщения');
+  toggle(message,msg,'message-box');
+  foot.append(note,message);
+  paper.append(foot,msg);
   function save(blob,ext) {
     const link=node('a','');const url=URL.createObjectURL(blob);link.href=url;link.download=file+'.'+ext;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   }
@@ -735,19 +862,66 @@ function renderMonthlyReport(data) {
     function line(text,x,y,size=12,bold=false,color='#18372e',right=false,maxWidth=525){
       ctx.font=(bold?'bold ':'')+size+'px Arial, sans-serif';ctx.fillStyle=color;ctx.textAlign=right?'right':'left';ctx.fillText(text,x,y,maxWidth);
     }
-    rect(0,0,596,842,'#fffefa');rect(0,0,596,178,'#103e35');
-    line('КОММУНАЛКА ЮБ',32,33,11,true,'#cee1d7');line(data.label.toUpperCase(),32,70,30,true,'#ffda4e');
-    line('К оплате за воду и свет',32,98,16,false,'#ffffff');line(rounded,32,142,41,true,'#ffffff');
+    rect(0,0,596,842,'#fffefa');
+    rect(0,0,596,178,'#103e35');
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0,0,596,178);
+    ctx.clip();
+    ctx.strokeStyle='#285348';
+    for(let radius=80;radius<=220;radius+=18){
+      ctx.beginPath();
+      ctx.arc(654,194,radius,Math.PI,Math.PI*1.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+    line('КОММУНАЛКА ЮБ',32,29,10,true,'#cee1d7');
+    line(data.label.toUpperCase(),32,64,29,true,'#ffda4e');
+    rect(32,70,ctx.measureText(data.label.toUpperCase()).width,2,'#ffda4e');
+    line(heading,32,98,16,false,'#ffffff');
+    line(rounded,32,142,41,true,'#ffffff');
     line(summary,32,164,11,false,'#eef6ef');
     line('Тарифы с '+data.from,32,204,12,true);
-    [3,4,0,1,2].forEach((k,j)=>{const i=parts[k],x=32+107*j;rect(x,216,102,47,colors[k][1]);line(i.name,x+5,234,10,true,colors[k][0],false,93);line(money(i.rate)+' ₽/'+i.unit,x+5,251,10,false,colors[k][0]);});
-    let y=302;
-    parts.forEach((i,k)=>{
-      if(k===0||k===3){line(k?'Электричество':'Вода и стоки',32,y,19,true);line(money(k?data.light:data.water)+' ₽',563,y,18,true,'#18372e',true);rect(32,y+9,531,1,'#87a392');y+=35;}
-      line(i.name,32,y,14,true,colors[k][0]);line(i.movement,225,y,13);line(money(i.amount)+' ₽',563,y,15,true,'#18372e',true);
-      line((k===2?'Горячая + холодная':'Было → стало')+'   ·   '+formula(i),32,y+20,11);y+=55;
+    const step=536/tariffOrder.length;
+    tariffOrder.forEach((k,j)=>{
+      const item=parts[k], x=32+step*j;
+      rect(x,216,step-5,47,colors[k][1]);
+      line(tariffNames[k],x+5,234,10,true,colors[k][0],false,step-14);
+      line(money(item.rate)+' ₽/'+item.unit,x+5,251,10,false,colors[k][0]);
     });
-    rect(32,y,531,1,'#87a392');line(data.source,32,y+22,10,false,'#475b50');line('К оплате после округления: '+rounded,32,y+52,16,true);
+    let y=299;
+    parts.forEach((item,k)=>{
+      if(k===0 || k===3){
+        if(k===3) y+=13;
+        line(k?'Электричество':'Вода и стоки',32,y,19,true);
+        line(money(k?data.light:data.water)+' ₽',563,y,18,true,'#18372e',true);
+        rect(32,y+8,531,1,'#354f40');
+        y+=32;
+        if(k===0 && swapNote){
+          line(swapNote,32,y,11,true);
+          y+=26;
+        }
+      }
+      line(item.name,32,y,13,true,colors[k][0],false,127);
+      line(money(item.amount)+' ₽',563,y,14,true,'#18372e',true);
+      const meterLines=movements(item,k);
+      meterLines.forEach(([label,values],index)=>{
+        const prefix=label?label+'  ':'';
+        const usage=item.swap?'  ·  '+reading(index?item.swap.after:item.swap.before,3)+' м³':'';
+        line(prefix+values+usage,171,y+index*17,12,false,'#18372e',false,275);
+      });
+      y+=meterLines.length*17;
+      const quantity=reading(item.qty)+' '+item.unit;
+      ctx.font='bold 11px Arial, sans-serif';
+      const width=ctx.measureText(quantity).width+10;
+      rect(32,y-9,width,17,colors[k][1]);
+      line(quantity,37,y+3,11,true,colors[k][0]);
+      line('× '+money(item.rate)+' ₽/'+item.unit+' = '+money(item.amount)+' ₽',39+width,y+3,11);
+      rect(32,y+14,531,0.6,'#dce4d9');
+      y+=35;
+    });
+    line(data.source,32,y+3,10,false,'#475b50');
+    line('К оплате после округления — '+rounded,32,y+32,16,true);
     const raw=atob(canvas.toDataURL('image/jpeg',0.95).split(',')[1]);const jpg=Uint8Array.from(raw,c=>c.charCodeAt(0));
     const chunks=[],offsets=[0];let length=0;
     function append(bytes){if(typeof bytes==='string')bytes=new TextEncoder().encode(bytes);chunks.push(bytes);length+=bytes.length;}
@@ -761,20 +935,60 @@ function renderMonthlyReport(data) {
   }
 }
 function monthlyDocument(data){
-  const css="*{box-sizing:border-box}body{margin:0;background:#e6ece8;color:#18372e;font:16px/1.4 \"Golos Text\",\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums}main{max-width:960px;margin:24px auto;padding:0 12px}article{background:#fffefa;border-radius:18px;overflow:hidden;box-shadow:0 9px 40px #1b483112}.hero{padding:clamp(21px,4vw,40px);background:#103e35;color:#fffdf0;position:relative;isolation:isolate}.hero:after{content:\"\";position:absolute;right:0;top:0;bottom:0;width:31%;background:repeating-radial-gradient(ellipse at 120% 110%,transparent 0 16px,#7ba58b44 17px 18px,transparent 19px 28px);z-index:-1;mask-image:linear-gradient(90deg,transparent,#000)}.cap{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:750;letter-spacing:.13em;color:#c8dfcb}.cap:before{content:\"\";width:25px;height:3px;background:#b5d586}.hero h1{font-weight:530;letter-spacing:-.035em;font-size:clamp(23px,3.6vw,34px);margin:14px 0 0}.price{font-size:clamp(53px,8vw,78px);line-height:1.08;font-weight:730;letter-spacing:-.055em}.price span{font-size:.6em;color:#ccddc9}.formula{margin:14px 0 0;color:#e1ebdf;font-size:15px}.formula b{color:#fff}.paper{padding:clamp(14px,3vw,30px)}.rates{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rates>div{border-radius:8px;background:var(--wash);padding:8px 10px;color:var(--ink)}.rates b,.rates span{display:block}.rates b{font-size:13px}.rates span{font-weight:650;font-size:17px}.rates small{font-size:11px;font-weight:500}.eyebrow{margin:0 0 8px;font-size:12px;letter-spacing:.045em;color:#486458;font-weight:680}.section{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #354f40;padding:20px 0 6px}.section h2{margin:0;font:600 25px/1.2 Georgia,serif}.section strong{font-size:20px}.row{display:grid;grid-template-columns:1.1fr 1.1fr 1fr .8fr;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #dce4d9}.service b,.service span{display:block}.service b{color:var(--ink);font-size:15px}.service span{font-size:11px;color:#54685b}.movement,.math,.answer{white-space:nowrap}.movement{font-size:15px}.math{font-size:14px}.math b{border-radius:4px;background:var(--wash);color:var(--ink);padding:3px 5px}.answer{text-align:right;font-weight:720}.row i{color:#697d6d;font-style:normal}.foot{display:flex;align-items:start;justify-content:space-between;gap:16px;margin-top:15px}details{font-size:13px;max-width:670px}summary,button{cursor:pointer;color:#305a45}summary{font-weight:650}details p{margin:5px 0}button{background:white;border:1px solid #b7cabb;border-radius:7px;padding:6px 11px;font:inherit;font-size:13px}.note{margin:10px 0 0;color:#526257;font-size:12px}@media(max-width:650px){main{padding:0;margin:0}article{border-radius:0}.hero{padding:18px}.rates{grid-template-columns:repeat(6,1fr)}.rates>div{grid-column:span 2;padding:6px}.rates>div:nth-child(-n+2){grid-column:span 3}.rates span{font-size:15px}.row{grid-template-columns:1fr auto;gap:4px 6px;padding:10px 0}.service{grid-column:1}.service span{display:none}.movement{grid-row:auto;grid-column:2;font-size:13px;text-align:right}.math{font-size:13px}.answer{font-size:15px}.section h2{font-size:22px}.formula{font-size:13px}.section{padding-top:16px}.price{font-size:48px}}@media print{@page{size:A4;margin:11mm}body{background:white}main,article{margin:0;padding:0;box-shadow:none}.hero{padding:18px}.price{font-size:48px}.row{break-inside:avoid}.foot button{display:none}*{print-color-adjust:exact}}\n\n.answer.toggle{color:#1c5546;justify-self:end;font:inherit;font-weight:700;white-space:nowrap;background:#f2f7f2;border:1px solid #b8cec1;border-radius:7px;padding:5px 8px}\n.toggle::after{content:\"▾\";font-size:.72em;margin-left:5px}\n.toggle[aria-expanded=true]::after{content:\"▴\"}\n.explanation,.message-box{margin:6px 0 12px;padding:12px 14px;background:#eef5ef;border-radius:8px;color:#234c3c}\n.explanation strong,.message-box label{display:block}\n.tools{display:flex;align-items:start;gap:5px}\n.message-box textarea{box-sizing:border-box;width:100%;font:inherit;font-size:14px;line-height:1.5;border:1px solid #bdcfc2;border-radius:5px;padding:8px;margin:7px 0}\n@media(max-width:650px){.foot{flex-wrap:wrap}}\n@media print{.tools,.explanation,.message-box{display:none!important}.answer.toggle{border:0;padding:0;background:none;color:inherit}.toggle::after{display:none}}\n\n.report-month{display:table;margin-top:12px;padding-bottom:3px;border-bottom:3px solid #ffda4e;color:#ffda4e;font-size:clamp(28px,4.8vw,46px);font-weight:800;line-height:1.14;letter-spacing:.035em}\n.report-actions{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.report-actions button{font-size:15px;padding:9px 13px}.report-actions button:first-child{background:#17523e;color:white}.paper>.toggle{margin-top:10px}.rates span{font-size:14px}.row .movement{white-space:normal}@media print{.report-actions,.paper>.toggle,.message-box{display:none!important}article{box-shadow:none}.row .answer{display:block}main{max-width:none}}\n";
+  const css="*{box-sizing:border-box}body{margin:0;background:#e6ece8;color:#18372e;font:16px/1.4 \"Golos Text\",\"Segoe UI\",sans-serif;font-variant-numeric:tabular-nums}main{max-width:960px;margin:24px auto;padding:0 12px}article{background:#fffefa;border-radius:18px;overflow:hidden;box-shadow:0 9px 40px #1b483112}.hero{padding:clamp(21px,4vw,40px);background:#103e35;color:#fffdf0;position:relative;isolation:isolate}.hero:after{content:\"\";position:absolute;right:0;top:0;bottom:0;width:31%;background:repeating-radial-gradient(ellipse at 120% 110%,transparent 0 16px,#7ba58b44 17px 18px,transparent 19px 28px);z-index:-1;mask-image:linear-gradient(90deg,transparent,#000)}.cap{display:flex;align-items:center;gap:12px;font-size:11px;font-weight:750;letter-spacing:.13em;color:#c8dfcb}.cap:before{content:\"\";width:25px;height:3px;background:#b5d586}.hero h1{font-weight:530;letter-spacing:-.035em;font-size:clamp(23px,3.6vw,34px);margin:14px 0 0}.price{font-size:clamp(53px,8vw,78px);line-height:1.08;font-weight:730;letter-spacing:-.055em}.price span{font-size:.6em;color:#ccddc9}.formula{margin:14px 0 0;color:#e1ebdf;font-size:15px}.formula b{color:#fff}.paper{padding:clamp(14px,3vw,30px)}.rates{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.rates>div{border-radius:8px;background:var(--wash);padding:8px 10px;color:var(--ink)}.rates b,.rates span{display:block}.rates b{font-size:13px}.rates span{font-weight:650;font-size:17px}.rates small{font-size:11px;font-weight:500}.eyebrow{margin:0 0 8px;font-size:12px;letter-spacing:.045em;color:#486458;font-weight:680}.section{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #354f40;padding:20px 0 6px}.section h2{margin:0;font:600 25px/1.2 Georgia,serif}.section strong{font-size:20px}.row{display:grid;grid-template-columns:1.1fr 1.1fr 1fr .8fr;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #dce4d9}.service b,.service span{display:block}.service b{color:var(--ink);font-size:15px}.service span{font-size:11px;color:#54685b}.movement,.math,.answer{white-space:nowrap}.movement{font-size:15px}.math{font-size:14px}.math b{border-radius:4px;background:var(--wash);color:var(--ink);padding:3px 5px}.answer{text-align:right;font-weight:720}.row i{color:#697d6d;font-style:normal}.foot{display:flex;align-items:start;justify-content:space-between;gap:16px;margin-top:15px}details{font-size:13px;max-width:670px}summary,button{cursor:pointer;color:#305a45}summary{font-weight:650}details p{margin:5px 0}button{background:white;border:1px solid #b7cabb;border-radius:7px;padding:6px 11px;font:inherit;font-size:13px}.note{margin:10px 0 0;color:#526257;font-size:12px}@media(max-width:650px){main{padding:0;margin:0}article{border-radius:0}.hero{padding:18px}.rates{grid-template-columns:repeat(6,1fr)}.rates>div{grid-column:span 2;padding:6px}.rates>div:nth-child(-n+2){grid-column:span 3}.rates span{font-size:15px}.row{grid-template-columns:1fr auto;gap:4px 6px;padding:10px 0}.service{grid-column:1}.service span{display:none}.movement{grid-row:auto;grid-column:2;font-size:13px;text-align:right}.math{font-size:13px}.answer{font-size:15px}.section h2{font-size:22px}.formula{font-size:13px}.section{padding-top:16px}.price{font-size:48px}}@media print{@page{size:A4;margin:11mm}body{background:white}main,article{margin:0;padding:0;box-shadow:none}.hero{padding:18px}.price{font-size:48px}.row{break-inside:avoid}.foot button{display:none}*{print-color-adjust:exact}}\n\n.answer.toggle{color:#1c5546;justify-self:end;font:inherit;font-weight:700;white-space:nowrap;background:#f2f7f2;border:1px solid #b8cec1;border-radius:7px;padding:5px 8px}\n.toggle::after{content:\"▾\";font-size:.72em;margin-left:5px}\n.toggle[aria-expanded=true]::after{content:\"▴\"}\n.explanation,.message-box{margin:6px 0 12px;padding:12px 14px;background:#eef5ef;border-radius:8px;color:#234c3c}\n.explanation strong,.message-box label{display:block}\n.tools{display:flex;align-items:start;gap:5px}\n.message-box textarea{box-sizing:border-box;width:100%;font:inherit;font-size:14px;line-height:1.5;border:1px solid #bdcfc2;border-radius:5px;padding:8px;margin:7px 0}\n@media(max-width:650px){.foot{flex-wrap:wrap}}\n@media print{.tools,.explanation,.message-box{display:none!important}.answer.toggle{border:0;padding:0;background:none;color:inherit}.toggle::after{display:none}}\n\n.report-month{display:table;margin-top:12px;padding-bottom:3px;border-bottom:3px solid #ffda4e;color:#ffda4e;font-size:clamp(28px,4.8vw,46px);font-weight:800;line-height:1.14;letter-spacing:.035em}\n.report-actions{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}.report-actions button{font-size:15px;padding:9px 13px}.report-actions button:first-child{background:#17523e;color:white}.paper>.toggle{margin-top:10px}.rates span{font-size:14px}.row .movement{white-space:normal}@media print{.report-actions,.paper>.toggle,.message-box{display:none!important}article{box-shadow:none}.row .answer{display:block}main{max-width:none}}\n" + `
+.row{grid-template-columns:1fr 1.34fr 1fr minmax(120px,.72fr)}
+.movement{display:grid;gap:3px}
+.movement small{font-size:12px;color:#52695c;display:inline-block;width:66px}
+.service span{margin-top:2px;font-size:12px}
+.event{margin:13px 0 0;color:#365344;font-size:14px}
+.explanation{font-size:14px;line-height:1.6}
+.explanation strong{margin-top:4px}
+.message-box textarea{color:#18372e;background:white}
+
+@media(max-width:720px){
+ .row{grid-template-columns:minmax(0,1fr) auto;gap:6px 4px;padding:12px 0}
+ .service{grid-column:1;grid-row:1}
+ .service span{display:none}
+ .movement{grid-column:1/-1;grid-row:2;grid-template-columns:1fr 1fr;gap:8px;text-align:left;font-size:14px}
+ .movement small{display:block;width:auto;font-size:12px}
+ .math{grid-row:3;grid-column:1/-1;margin-top:4px;font-size:14px}
+ .answer.toggle{grid-row:1;grid-column:2;font-size:15px;min-height:39px}
+ .foot{flex-wrap:wrap}
+ .event{font-size:13px}
+ .rates>div{padding:7px}
+}
+@media(max-width:408px){
+ .rates{gap:4px}
+ .rates>div{padding:6px 4px}
+ .rates b{font-size:12px}
+ .rates span{font-size:14px}
+ .rates small{font-size:10px}
+ .section h2,.section strong{font-size:18px}
+ .movement{font-size:13px}
+ .movement:has(>div:only-child){grid-template-columns:1fr}
+ .report-month{font-size:26px}
+ .hero h1{font-size:20px}
+ .answer.toggle{font-size:14px}
+}
+@media(pointer:coarse){button,.answer.toggle,summary{min-height:44px}}
+
+.rates.water-only{grid-template-columns:repeat(3,1fr)}.rates.water-only>div{grid-column:auto}
+.rates span{font-size:16px}.rates>div{min-width:0}.foot>.toggle{white-space:nowrap}
+@media(max-width:720px){.rates:not(.water-only){grid-template-columns:repeat(6,1fr)}.rates:not(.water-only)>div{grid-column:span 2}.rates:not(.water-only)>div:nth-child(-n+2){grid-column:span 3}.rates span{font-size:14px}}
+@media print{.foot,.report-actions,.message-box,.explanation{display:none!important}.section{break-after:avoid}.paper{padding:12px}.rates span{font-size:13px}.row{padding:8px 0}}`;
   const json=JSON.stringify(data).replace(/</g,'\\u003c');
   return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Коммуналка ЮБ</title><style>'+css+'</style></head><body><main><div class="report-actions"><button id="pdf">Скачать PDF</button><button id="print">Печать</button><button id="html">Скачать HTML</button></div><article></article></main><script>('+renderMonthlyReport.toString()+')('+json+');<\/script></body></html>';
 }
-function openMonthlyReport(month){
+function openMonthlyReport(month,draft=null){
   let doc;
-  try{doc=monthlyDocument(monthReport(month));}catch(e){alert(e.message);return;}
+  try{doc=monthlyDocument(monthReport(month,draft));}catch(e){alert(e.message);return;}
   const box=document.createElement('dialog');box.className='monthly-dialog';
-  const back=document.createElement('button');back.textContent='← В историю';back.onclick=()=>box.close();
+  const back=document.createElement('button');back.textContent=draft?'← К показаниям':'← В историю';back.onclick=()=>box.close();
   const frame=document.createElement('iframe');frame.title='Отчёт за '+Lbl(month);frame.srcdoc=doc;
   box.append(back,frame);document.body.append(box);box.addEventListener('close',()=>box.remove(),{once:true});box.showModal();
 }
 
-/* Историческое событие по акту от 13.12.2026; сохраняется после декабрьского ввода. */
+/* Для отчёта из истории сведения о замене нужны и после ввода показаний. */
 
 function waterHistoryCard(){
   const e=D.waterHistoryEvent;

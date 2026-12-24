@@ -1262,6 +1262,54 @@ function renderMonthlyReport(data) {
   };
   document.querySelector('#print').onclick=()=>window.print();
   document.querySelector('#pdf').onclick=()=>save(pdfPage(),'pdf');
+  const bar=document.querySelector('.report-actions');
+  const more=bar.querySelector('#more'), menu=bar.querySelector('#extras');
+  const preview=bar.querySelector('#previewText'),hint=bar.querySelector('#shareHint');
+  const plain=bar.querySelector('#plain');
+  plain.value=text.value;
+  function expand(button,box,open){
+    box.hidden=!open;
+    button.setAttribute('aria-expanded',String(open));
+  }
+  function resetBar(){
+    expand(more,menu,false);
+    expand(bar.querySelector('#sendText'),preview,false);
+    hint.textContent='';
+  }
+  more.onclick=()=>{const open=menu.hidden;resetBar();expand(more,menu,open)};
+  menu.addEventListener('click',resetBar,true);
+  document.addEventListener('click',e=>{if(!bar.contains(e.target))resetBar()});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&(!preview.hidden||!menu.hidden)){
+      e.preventDefault();
+      (menu.hidden?bar.querySelector('#sendText'):more).focus();
+      resetBar();
+    }
+  });
+  bar.querySelector('#sendText').onclick=e=>{
+    const open=preview.hidden;resetBar();expand(e.currentTarget,preview,open);
+  };
+  bar.querySelector('#copyPlain').onclick=async()=>{
+    try{await navigator.clipboard.writeText(text.value);hint.textContent='Текст скопирован'}
+    catch{plain.focus();plain.select();hint.textContent='Текст выделен. Выберите «Копировать».'}
+  };
+  async function sendReport(pdf){
+    hint.textContent='';
+    if(pdf)resetBar();
+    try{
+      const payload=pdf?{files:[new File([pdfPage()],file+'.pdf',{type:'application/pdf'})]}:{text:text.value};
+      if(navigator.share && (!navigator.canShare||navigator.canShare(payload))){
+        await navigator.share(payload);
+        resetBar();return;
+      }
+    }catch(error){if(error.name==='AbortError')return}
+    if(pdf){
+      expand(more,menu,true);
+      hint.textContent='Передача PDF недоступна. Скачайте файл и прикрепите его к сообщению.';
+    }else hint.textContent='Выбор приложения недоступен. Скопируйте текст.';
+  }
+  bar.querySelector('#sendPdf').onclick=()=>sendReport(true);
+  bar.querySelector('#chooseApp').onclick=()=>sendReport(false);
   // Draw one high-resolution A4 page using local browser fonts, including Cyrillic.
   function pdfPage(){
     const canvas=document.createElement('canvas');canvas.width=1488;canvas.height=2105;
@@ -1394,7 +1442,7 @@ function monthlyDocument(data){
   const q = data.items.map(item=>item.qty);
   const audit = checkRates(data.month,tariffFor(data.month),[q[0],q[1],q[3]||0,q[4]||0]);
   const json=JSON.stringify({...data,audit}).replace(/</g,'\\u003c');
-  return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Коммуналка ЮБ</title><style>'+css+'</style></head><body><main><div class="report-actions"><button id="pdf">Скачать PDF</button><button id="print">Печать</button><button id="html">Скачать HTML</button></div><article></article></main><script>('+renderMonthlyReport.toString()+')('+json+');<\/script></body></html>';
+  return '<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Коммуналка ЮБ</title><style>'+css+'.report-actions{display:block;background:#fffdf8;border-radius:14px;color:#144538}.shareLine{display:flex;align-items:center;padding:8px 12px;font:600 14px "Segoe UI",sans-serif}.shareLine span,.shareLine button{display:flex;align-items:center;justify-content:center;gap:6px}.shareLine span{margin-right:16px}.shareLine button{min-height:44px;padding:0 14px;background:#e8f1eb;color:inherit;border:0;border-radius:12px 0 0 12px;font:inherit;cursor:pointer}#sendText{border-radius:0 12px 12px 0;border-left:1px solid #c6d8cf}#more{margin-left:auto;background:transparent;min-width:44px;padding:0;border-radius:10px}.shareLine button:hover,.shareLine button[aria-expanded=true],#more:hover{background:#d6e8dd}#extras:not([hidden]),#previewText:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;padding:6px 12px 12px}#plain{width:100%;font-size:16px;line-height:1.45;padding:10px;border:1px solid #c6d8cf;border-radius:10px;resize:vertical}#shareHint:not(:empty){padding:6px 12px 12px;font-size:14px}@media(max-width:480px){.shareLine{padding:6px;font-size:13px}.shareLine span{margin-right:6px}.shareLine span svg{display:none}.shareLine button{padding:0 7px;gap:4px}}@media(max-width:310px){.shareLine button svg{display:none}.shareLine button{padding:0 5px}}</style></head><body><main><div class="report-actions"><div class="shareLine"><span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/></svg>Поделиться</span><button id="sendPdf" aria-label="Поделиться PDF"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h9l5 5v13H5z M14 3v6h5 M9 13h6 M9 17h4"/></svg> PDF</button><button id="sendText" aria-controls="previewText" aria-expanded="false"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M3 4h18v13H9l-6 4z M7 9h10 M7 13h6"/></svg> Текст</button><button id="more" aria-label="Другие действия" aria-expanded="false" aria-controls="extras">•••</button></div><div id="extras" hidden><button id="pdf">Скачать PDF</button><button id="print">Печать</button><button id="html">Скачать HTML</button></div><div id="previewText" hidden><textarea id="plain" aria-label="Сообщение" readonly rows="7"></textarea><button id="chooseApp">Выбрать приложение</button> <button id="copyPlain">Скопировать</button></div><div role="status" id="shareHint"></div></div><article></article></main><script>('+renderMonthlyReport.toString()+')('+json+');<\/script></body></html>';
 }
 async function openMonthlyReport(month,draft=null){
   const session = D;

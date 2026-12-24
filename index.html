@@ -282,6 +282,280 @@ nav{width:160px}#app{margin-left:160px;padding:18px}
 .ta-bar{height:19px}
 }
 @media(max-width:360px){.ta-panel{padding:10px}.ta-compare-row{grid-template-columns:66px minmax(0,1fr) 76px;gap:5px}.ta-breakdown-row{grid-template-columns:58px minmax(0,1fr) 72px;gap:5px}.ta-dates{font-size:10px}}
+</style><style>:root{--accent:#115743;--fg:#123e34;--bg:#f5f6ef;--surface:#fffefa;--soft:#e5f0e8;--line:#dce4db;--muted:#526b61;--cold:#488dca;--day:#eba832}
+body{font-size:14px}button{cursor:pointer}button:hover{filter:brightness(.96)}[hidden]{display:none!important}nav:before{content:"⌂  ЮБ";font-size:23px}nav button i{line-height:1}nav button.on{border-radius:12px}nav svg,.services svg{display:block;margin:auto}
+#app .top b{letter-spacing:-.6px}#app .big{background:linear-gradient(110deg,#0e3d33,#1c5c49);border-radius:19px;position:relative;overflow:hidden;align-items:start}
+#app .big .art{position:absolute;bottom:0;right:0;height:93%;max-width:46%;pointer-events:none}
+#app .big .v{color:#ffe273;letter-spacing:-1px}#app .big small{font-size:12px;font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+#app .big button{display:block;background:#ffe273;color:#153f32;border:0;border-radius:12px;font:600 14px var(--body);padding:11px 14px;margin-top:15px;position:relative}
+.services{display:grid;gap:11px;grid-template-columns:repeat(3,1fr);grid-column:1/-1;order:2}
+.services button{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:6px 9px;text-align:left;background:#e0eef7;color:#193f4e;border:0;border-radius:17px;padding:15px;font:600 14px var(--body)}
+.services button:nth-child(2){background:#ffedc8;color:#69470f}.services button:last-child{background:#dfede0;color:#194b38}
+.services i{display:block;padding:6px;background:#ffffff85;border-radius:11px}.services strong,.services small{grid-column:1/-1}.services strong{font:600 20px var(--display)}.services small{font-size:13px;font-weight:400}
+#app .tile,#app .card,#app .inp,.desktop-history-table,.home-tariffs,.ta-panel{border:1px solid var(--line);box-shadow:none;border-radius:16px}
+#app .tile{padding:13px}#app .tile b{font-size:18px}#app .tile small{font-size:12px}
+#app .cols div{outline:none}#app .cols div.sel{filter:brightness(.74)}
+#app .sum{background:#104637;color:white}.sum .v{color:#ffe273}
+#app .desk-year:first-child td{border-left:5px solid #309161}#app .desk-current td:first-child{border-left:5px solid #f1ad2c}
+#app .inp input{border-radius:12px;background:#fafbf7;border:1px solid var(--line);font-size:24px}
+#app .inp .hd{flex-wrap:wrap;gap:6px}#app .inp .hd span{font-size:12px}
+.switchline,.jump{grid-column:1/-1;display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.switchline button,.jump button,.advance{border:0;font:600 13px var(--body);border-radius:12px;padding:11px 14px;color:var(--fg);background:#dfece3}.switchline .active,.advance{background:#155442;color:white}
+#app .notice{font-size:12px;color:var(--muted);grid-column:1/-1}
+#app .advance{grid-column:1/-1;justify-self:end}
+#app .home-tariff-grid{gap:8px}#app .home-tariff{padding:10px}
+#app .home-tariff-prices{gap:3px}#app .home-tariff-prices b{font-size:15px}
+#app .home-tariff small{overflow-wrap:anywhere}#app .home-tariff-change{flex-wrap:wrap}
+#app .home-tariff-mini{height:32px}
+#app .desktop-history-table{overflow-x:auto}
+#app .report-link{white-space:nowrap}#app .ta-panel h2{font-size:17px}
+@media(min-width:900px){#app{margin-left:155px;padding:20px;gap:12px}nav{width:155px}#app[data-view=home]>.big{padding:20px}#app[data-view=home]>.big .v{font-size:34px}
+#app[data-view=home]>.chart-panel{grid-column:1/4}#app[data-view=home]>.verification{grid-column:4/5}
+#app[data-view=home]>.home-tariffs{order:5}#app[data-view=home]>.desktop-history-table{order:7}
+#app .verification .verify-row{flex-wrap:wrap}#app .tiles{gap:9px}
+#app[data-view=tariffs]>.tqs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:899px){#app{padding:14px 11px 88px;gap:10px;grid-template-columns:minmax(0,1fr)}#app>*{min-width:0}nav{padding:6px 4px}nav button.on{background:var(--soft)}nav i{margin-bottom:4px}
+#app .big .art{height:auto;width:39%}.services{grid-template-columns:1fr;gap:7px;order:0}
+.services button{grid-template-columns:30px 1fr auto;gap:2px 7px;padding:10px;font-size:13px}.services button span{display:none}.services strong{grid-column:3;grid-row:1;font-size:14px}.services small{grid-column:2/-1;font-size:12px}
+#app .verification{order:4}#app .home-tariffs{order:3}#app .chart-panel{order:2}#app .tiles{gap:7px}
+#app .top{flex-wrap:wrap;gap:4px}#app .top b{font-size:19px}
+#app .big small{font-size:11px}#app .tile b{font-size:16px}
+#app .home-tariff:last-child{grid-column:1/-1}#app .home-tariff:last-child .home-tariff-prices{justify-content:start;gap:12px}
+#app .home-tariff-prices b{font-size:13px}#app .home-tariff-prices del{font-size:11px}#app .home-tariff-prices{flex-wrap:wrap}
+#app .home-tariff-name{font-size:14px}#app .home-tariff{padding:8px}
+#app .water-event{order:5}#app .hint{flex-wrap:wrap}.jump button{padding:9px}
+}
+@media(max-width:350px){.services strong{font-size:12px}.services button{font-size:12px}.services button:last-child strong{font-size:11px}#app .home-tariff-grid{gap:5px}}
+#app .big #openBill{margin:16px auto 0 0;align-self:flex-start}
+html{scroll-padding-bottom:90px}#app .tile small{line-height:1.3}
+@media(max-width:899px){#app button,#app input{scroll-margin-bottom:80px}#app .jump button{min-height:40px}}
+#app .water-event{background:#f1f7ef;border-color:#b8d2c4}#app .water-event summary{color:#16523e}
+@media(max-width:899px){nav:before{display:none;content:none}#app .big .art{width:41%}#app .big{display:flex;flex-direction:column;align-items:flex-start}}
+@media(min-width:900px){#app[data-view=home]>.tiles{order:1}#app[data-view=home]>.chart-panel{grid-column:1/3}#app[data-view=home]>.verification{grid-column:3/5}#app .big .art{width:42%}}
+
+#ytfocus{container-type:inline-size;color-scheme:light;background:#fffefa;color:#143e33;border-radius:20px;overflow:hidden;border:1px solid #dfe5dd;font:14px/1.4 "Golos Text",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+#ytfocus *{box-sizing:border-box}
+#ytfocus .ytop{padding:22px 24px;background:radial-gradient(circle at 98% 130%,#306454 0 16%,transparent 16.2%),radial-gradient(circle at 98% 130%,#215446 0 26%,transparent 26.2%),#113f35;color:#fffdf4}
+#ytfocus .ycap{letter-spacing:2px;font-weight:650;font-size:10px;color:#cde3cd}
+#ytfocus h2{font:700 23px/1.25 Unbounded,system-ui;margin:7px 0 20px;color:#fffdf4;letter-spacing:-.6px}
+#ytfocus #yresult{display:grid;grid-template-columns:1fr auto 1fr 1.2fr;gap:20px;align-items:center}
+#ytfocus #yresult strong{display:block;font-size:clamp(18px,3.6cqw,30px);letter-spacing:-.6px;white-space:nowrap}
+#ytfocus .yplus{color:#ffe277;border-left:1px solid #ffffff45;padding-left:22px}
+#ytfocus .ybody{padding:18px 22px}
+#ytfocus .yhead,#ytfocus #ybase{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#ytfocus button{border:0;font:600 13px system-ui;background:#edf1eb;color:#234f43;border-radius:10px;padding:10px 13px}
+#ytfocus button[aria-pressed=true]{background:#144c3d;color:#fff}
+#ytfocus .yrow{display:grid;grid-template-columns:1.65fr repeat(var(--periods,4),1fr) 1.34fr;align-items:stretch;border-bottom:1px solid #e3e7df;cursor:pointer}
+#ytfocus .yrow>div{display:flex;flex-direction:column;justify-content:center;align-items:flex-end;padding:13px 7px;white-space:nowrap}
+#ytfocus .yrow>div:first-child{align-items:flex-start;padding-left:0}
+#ytfocus .yrow .yold{background:#edf1eb;font-weight:600}
+#ytfocus .yrow .ynew{background:#dff1e7;font-weight:750;color:#0b5741}
+#ytfocus .yrow .ydiff{font-weight:750;color:#7c4709;background:#fff3d7}
+#ytfocus .yrow small,#ytfocus .ysmall{font-size:12px;color:#556e64;font-weight:400}
+#ytfocus .yrow.yhdr{font-size:12px;font-weight:600;margin-top:15px;cursor:default}
+#ytfocus .ytag{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+#ytfocus summary{list-style:none}#ytfocus summary:hover{background:#f6f7f1}
+#ytfocus summary::-webkit-details-marker{display:none}
+#ytfocus details[open] .yarrow{display:inline-block;transform:rotate(180deg)}
+#ytfocus .ycalc{background:#f4f6ef;padding:13px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px}
+#ytfocus .ycalc b{color:#17543f}
+#ytfocus #yfoot{margin-top:16px;display:flex;gap:12px;flex-wrap:wrap}
+#ytfocus #yfoot>div{flex:1;min-width:170px;border-radius:13px;padding:12px 14px;background:#e8f1f8}
+#ytfocus #yfoot>div+div{background:#fff0d7}
+#ytfocus #yfoot b{display:block;font-size:17px}
+#ytfocus .ymob{display:none}
+@container(max-width:670px){
+#ytfocus .ytop,#ytfocus .ybody{padding:15px 12px}
+#ytfocus h2{font-size:19px}
+#ytfocus #yresult{grid-template-columns:1fr auto 1fr;gap:7px;font-size:12px}
+#ytfocus .yplus{grid-column:1/-1;padding:8px 0 0;border:0;border-top:1px solid #ffffff40;display:flex;justify-content:space-between;align-items:center}
+#ytfocus #yresult .yplus strong{font-size:24px}
+#ytfocus #ybase{width:100%}#ytfocus button{flex:1;padding:10px 4px;font-size:12px}
+#ytfocus .yrow{grid-template-columns:repeat(var(--periods,4),1fr);font-size:13px;padding:8px 0;position:relative}
+#ytfocus .yrow>div{padding:5px 3px;align-items:center}
+#ytfocus .yrow>div:first-child{grid-column:1/-1}
+#ytfocus .yrow .ydiff{position:absolute;right:0;top:12px;background:none;align-items:end}
+#ytfocus .yrow.yhdr{display:none}#ytfocus .yrow .ymob{display:block;font-size:10px}
+#ytfocus .yrow small{font-size:11px}
+#ytfocus #yfoot>div{min-width:135px}
+}
+ #ytfocus{grid-column:1/-1} #ytfocus .ypick{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-weight:600} #ypicker{padding:8px;border-radius:10px;font:inherit;color:#154739;border:1px solid #ceded4;background:white} #ytfocus .yhead{border-top:1px solid #e5e9e2;padding-top:10px} #ytfocus .yrow{min-width:0} #ytfocus .yrow>div{white-space:normal} #ytfocus .yrow>div b{font-size:13px} #ytfocus .yrow .ydiff{white-space:nowrap} @media(max-width:360px){#ytfocus .yrow>div b{font-size:11px}#ytfocus .yrow .ydiff{font-size:12px}#ytfocus .yrow small{font-size:10px}#ytfocus .ytop{padding:14px 10px}#ytfocus #yresult strong{font-size:16px}} #ytfocus .ymob{font-size:10px} @media(max-width:380px){#ytfocus .yrow small.ymob{font-size:9px}#ytfocus .yrow>div{padding-inline:1px}#ytfocus .yrow .ydiff{font-size:11px}} #ytfocus .yrow>div{min-width:0} #app .tiles .tile{min-width:0}</style><style>#app.clean .big .month-payment{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:white;margin-top:12px;position:relative}
+#app.clean .big .month-payment *{color:white}#app.clean .big .month-payment input[type=date]{color:#142f24}
+#app.clean .big .month-check{margin:0}
+#app.clean .big .art{width:40%;height:auto}
+#app.clean .services button{min-width:0}
+#app.clean .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#app.clean .tiles .tile{padding:10px;background:transparent;border:0;border-radius:0}
+#app.clean .tiles .tile+.tile{border-left:1px solid #cddbd2}
+#app.clean .tile b{font-size:17px}
+#app.clean .folds{order:5;grid-column:1/-1;align-self:start;background:#fffefa;border:1px solid #dee5dd;border-radius:16px;overflow:hidden}
+#app.clean .folds>details>summary,#app.clean .histGo{display:flex;align-items:center;justify-content:space-between;gap:7px;font:600 14px var(--body);cursor:pointer;list-style:none;padding:16px;text-align:left;border:none;background:transparent;color:var(--fg);width:100%}
+#app.clean .folds>details{border-bottom:1px solid var(--line)}
+#app.clean .folds>details>summary span,#app.clean .histGo span{margin-left:auto;font:500 12px var(--body);color:#466b5e}
+#app.clean .folds>details>summary:after{content:'＋';font-size:17px}
+#app.clean .folds>details[open]>summary:after{content:'−'}
+#app.clean .folds>details>summary:hover,#app.clean .histGo:hover{background:#ebf2eb}
+#app.clean .chart-panel{min-height:auto}#app.clean .chart-panel .cols{height:110px}
+#app.clean .chart-panel small b{color:var(--fg);font-size:15px}
+@media(min-width:900px){
+#app.clean[data-view=home]>.big{grid-column:1/3;order:1}
+#app.clean[data-view=home]>.services{grid-column:3/5;order:1;grid-template-columns:1fr;gap:8px}
+#app.clean .services button{grid-template-columns:32px 1fr auto;padding:10px 13px;gap:0 9px}
+#app.clean .services button span{display:none}
+#app.clean .services button i{grid-row:1/3}
+#app.clean .services button strong{grid-column:3;grid-row:1/3;font-size:15px}
+#app.clean .services button small{grid-column:2;font-size:12px}
+#app.clean[data-view=home]>.tiles{grid-column:1/-1;order:2}
+#app.clean[data-view=home]>.chart-panel{grid-column:1/-1;order:3}
+#app.clean .folds{display:grid;grid-template-columns:1fr 1fr}
+#app.clean .folds>details[open],#app.clean .folds:has(details[open])>details,#app.clean .histGo{grid-column:1/-1}
+#app.clean .folds>details:nth-child(2){border-left:1px solid var(--line)}
+}
+@media(max-width:899px){
+#app.clean .tile small,#app.clean .tile em{font-size:11px;white-space:normal}
+#app.clean .tiles .tile{padding:4px}
+#app.clean .tiles .tile b{font-size:13px;white-space:nowrap}
+#app.clean .tiles{gap:2px}
+#app.clean .top span{font-size:10px}
+#app.clean .big .art{max-height:90%}
+#app.clean .folds>details>summary{padding:14px 10px;font-size:13px}
+#app.clean .folds>details>summary span{font-size:11px}
+#app.clean .chart-panel .cols{gap:5px;height:90px}
+}</style><style>#app.lite[data-view=input]{display:flex;flex-direction:column;gap:12px;max-width:920px;margin:auto;padding:18px}
+#app.lite>*{order:0!important;margin:0;width:100%;box-sizing:border-box}
+#app.lite [hidden],#app.lite #pres,#app.lite #msg:empty{display:none!important}
+#app.lite .metergrid,#app.lite .oldgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,350px),1fr));gap:12px}
+#app.lite .meterpart,#app.lite .more{background:#fffefa;border:1px solid #dbe3da;border-radius:18px;padding:15px;min-width:0;align-self:start}
+#app.lite summary,#app.lite header{font-weight:700;font-size:16px}
+#app.lite summary{cursor:pointer}
+#app.lite summary span,#app.lite header span{float:right;color:#196553}
+#app.lite .inp{background:none;box-shadow:none;border:0;border-radius:0;border-top:1px solid #e0e6df;padding:12px 0 0;margin:12px 0 0;display:grid;grid-template-columns:1fr 45%;gap:6px;min-height:0}
+#app.lite .hd{display:block;font-size:14px;margin:0;align-self:center}
+#app.lite .hd small{display:block;color:#587269;font:400 12px var(--body);margin-top:4px}
+#app.lite .pair{display:block;min-width:0}
+#app.lite .pair label{display:flex;align-items:center;gap:5px;white-space:nowrap}
+#app.lite input{width:100%;min-width:0;font-size:17px;padding:10px;border-radius:10px;border:1px solid #a2bcb1;color:#133f35;background:#f7faf6}
+#app.lite .hint{grid-column:1/-1;color:#367362;margin:0;font-size:12px}
+#app.lite .bad{color:#a84e24}
+#app.lite .sum{background:#123f35;color:#fffefa;border-radius:18px;padding:18px;text-align:left;display:grid;grid-template-columns:1fr auto;gap:4px}
+#app.lite .sum small,#app.lite .sum .v{grid-column:1;color:inherit;margin:0}
+#app.lite .sum .v{color:#ffde65;font-size:36px}
+#app.lite #previewReport{grid-column:2;grid-row:1/4;align-self:center;background:#ffde65;color:#163e34;width:auto;padding:13px;font-size:14px;margin:0}
+#app.lite .sum .dated{opacity:.8;font-size:12px;grid-column:1/-1;margin-top:7px}
+#app.lite .oldgrid{grid-template-columns:repeat(2,1fr);margin:14px 0}
+#app.lite .more summary{font-size:14px}
+@media(max-width:620px){#app.lite[data-view=input]{padding:12px 10px 105px}#app.lite #previewReport{grid-column:1/-1;grid-row:auto;margin-top:9px}#app.lite .meterpart{padding:12px}}
+#app.lite .pair label{display:grid;grid-template-columns:minmax(0,1fr) auto}
+#app.lite .pair input{box-sizing:border-box;padding:9px 5px;min-width:0;font-size:17px}
+#app.lite .meterpart .inp{grid-template-columns:minmax(0,1fr) minmax(124px,46%)}
+#app.lite .meterpart .hd{white-space:normal}
+#app.lite .hint{white-space:normal;height:auto}
+#app.lite .more summary{white-space:normal}
+@media(min-width:900px){
+#app.lite[data-view=input]{margin:0 0 0 155px!important;width:calc(100% - 155px)!important;box-sizing:border-box;max-width:none}
+#app.lite .metergrid{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr))}
+}
+#app.lite .meterpart .hint{display:block;white-space:normal}
+#app.lite .meterpart .hd small{white-space:normal}
+#app.lite .meterpart header{position:static;background:transparent;padding:0;color:inherit}
+#app.lite .meterpart input{max-width:100%;box-sizing:border-box}
+#app.lite .more .muted{margin-top:10px}
+#app.lite .pend,#app.lite #msg{white-space:normal;overflow-wrap:anywhere}
+</style><style>#app.hreview[data-view=history]{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 12px 95px;box-sizing:border-box;width:100%;margin:0}
+@media(min-width:900px){#app.hreview[data-view=history]{margin-left:155px;width:calc(100% - 155px);padding:20px 24px}}
+.hreview .calTop,.hreview .navigator,.compareprev>div,.compareprev p{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hreview .calTop{margin-bottom:5px}
+.calTop>b{font:700 21px var(--body)}
+.hreview button,.navigator select{background:#e3ece5;border:0;font:600 14px var(--body);color:#114539;padding:11px 15px;border-radius:11px}
+.hreview button[aria-pressed=true],.hreview .toReport{background:#124637;color:#fffefa}
+.calTop button+button{margin-left:5px}
+.hreview .hmonth,.compareprev{background:#fffefa;border:1px solid #dce3d9;border-radius:17px;overflow:hidden;min-width:0}
+.calMain{display:grid;grid-template-columns:1fr 1fr 1.4fr auto;gap:10px;align-items:center;padding:15px}
+.calMain>b{font-size:17px}
+.calMain strong{font-size:22px;letter-spacing:-.6px}
+.hreview .month-payment{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.hreview .month-check{margin:0}
+.hreview .paid-date{font-size:12px}
+.hreview .payment-date input{width:125px}
+.hreview .hmonth:first-of-type .calMain{background:#113f35;color:#fffefa}
+.hreview .hmonth:first-of-type .calMain strong{color:#ffde62}
+.hreview .hmonth:first-of-type .calMain .toReport{color:#113f35;background:#ffde62}
+.hreview .hmonth:first-of-type .calMain :is(label,small,span){color:#fffefa}
+.hmore>summary,.alertText{cursor:pointer;font-size:13px;padding:11px 15px;border-top:1px solid #e3e9e1}
+.swapmore>summary,.alertText{background:#fff1cd;color:#744407}
+.hmore .water-event{margin:10px;max-width:calc(100% - 20px)}
+.calParts{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px}
+.calParts>div{display:grid;gap:6px;padding:12px;border-radius:12px;background:#e3f1fb;font-size:13px;color:#174e70}
+.calParts>div+div{background:#fdf1d0;color:#704b04}
+.calParts b{font-size:14px}
+.calMonths{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.hreview .calMonths button{display:grid;gap:4px;padding:10px 2px;background:#fffefa;border:1px solid #dae2db;font-size:13px;font-weight:500}
+.hreview .calMonths button[aria-pressed=true]{background:#164939}
+.calMonths b{font-size:16px}
+.calMonths small{font-size:11px}
+.navigator select{flex:1;text-align:center;background:#fffefa}
+.navigator button:disabled{opacity:.45}
+.compareprev{padding:16px}
+.compareprev p{font-size:13px;margin:12px 0 0}
+.compareprev b{font-size:19px}
+@media(max-width:720px){
+.calMain{grid-template-columns:1fr auto;padding:12px}
+.calMain strong{text-align:right}
+.hreview .calMonths{grid-template-columns:repeat(3,1fr)}
+.calParts{grid-template-columns:1fr}
+.hreview .calMain .month-payment{max-width:155px}
+
+.hreview .calTop button{padding:10px}
+.hreview .calMonths button{padding:6px 1px}
+}
+#app.hreview .calMain>.month-payment,#app.hreview .calMain>.toReport{grid-column:auto;grid-row:auto;width:auto;justify-self:stretch}#app.hreview .calMain>.month-payment{justify-content:flex-start}#app.hreview .calMain>.toReport{align-self:center}
+
+.hreview .calTop{flex-wrap:wrap}.calTop>div{display:flex;flex-wrap:wrap;gap:4px}.hreview .calMain .payment-date input{color:#133e35;background:#fffefa}.hreview .calMonths button{overflow-wrap:anywhere}.hreview .calMain strong{white-space:nowrap}.hreview .calMain .month-payment{min-width:0}.hreview .calMain .toReport{min-height:42px}
+</style><style>#app.lite .top{display:flex;align-items:center;flex-wrap:wrap;gap:6px;justify-content:space-between}
+#app.lite .sum{grid-template-columns:minmax(0,1fr) minmax(250px,37%);grid-template-rows:auto auto auto auto;align-items:center;gap:4px 12px}
+#app.lite .sum .dated{grid-column:1;color:#ffe7a0;opacity:1;margin:2px 0;font-size:12px;line-height:1.4}
+#app.lite .sum #saveBtn,#app.lite .sum #previewReport{grid-column:2;grid-row:1/3;background:#ffde65;color:#123f35;border:0;width:100%;max-width:none;min-height:44px;font:700 14px var(--body);margin:0;padding:10px;border-radius:12px}
+#app.lite .sum #previewReport{grid-row:3/5;background:#286050;color:#fffefa}
+#app.lite .sum #saveBtn:disabled{opacity:.76;background:#d5e6dc}
+#app.lite .sum [hidden]{display:none!important}
+#app.lite .sum .v{font-size:32px}
+#app .yearbox{display:flex;justify-content:space-between;align-items:center;gap:7px;flex-wrap:wrap;color:#154537;background:#e2eee6;border-radius:12px;padding:12px;font-size:13px}
+.yearbox b{font-size:18px}
+#app.hreview .calMonths button{position:relative;padding:12px 3px}
+#app.hreview .calMonths small{position:absolute;right:4px;top:2px;font-weight:800;font-size:13px}
+@media(max-width:700px){
+#app.lite[data-view=input]{gap:7px;padding:8px 10px 100px}
+#app.lite .meterpart{padding:9px 12px}
+#app.lite .meterpart .inp{padding:6px 0 0;margin-top:6px;gap:2px 6px}
+#app.lite .meterpart .hd small{margin-top:1px}
+#app.lite .pair input{padding:7px 5px;font-size:16px;box-sizing:border-box}
+#app.lite .meterpart .inp{grid-template-columns:minmax(0,1fr) minmax(123px,45%)}
+#app.lite .metergrid{gap:7px}
+#app.lite .sum{display:flex;flex-direction:column;align-items:stretch;padding:12px;gap:6px}
+#app.lite .sum #saveBtn{order:3}
+#app.lite .sum #previewReport{order:4}
+#app.lite .sum .dated{margin:0}
+#app.lite .top b{font-size:16px}
+#app.lite .meterpart .hint{font-size:12px}
+#app.lite .meterpart .hint:empty{display:none}
+}
+@media(max-width:355px){#app.lite .meterpart{padding:8px}#app.lite .top b{font-size:14px}}
+#app.lite #entryState{font:600 13px var(--body);background:#e4eee6;color:#19493c;padding:7px 10px;border-radius:10px;white-space:normal}
+#app.lite #entryState.ready{background:#fff1ce;color:#734709}
+#app.lite .sum .dated{opacity:1}
+#app.lite #saveBtn{scroll-margin-bottom:105px}
+#app.lite #msg:empty{display:none}
+#app.hreview .calMonths button small{color:inherit}
+@media(max-width:700px){
+ #app.lite .top{gap:3px}
+ #app.lite #entryState{font-size:12px;padding:5px 7px}
+ #app.lite .sum .v{font-size:27px}
+ #app.lite .sum .dated{font-size:12px}
+ #app.lite .sum{gap:4px;padding:10px 12px}
+ #app.lite .meterpart .pair input{padding:7px 5px;font-size:16px}
+ #app.lite .meterpart .inp{padding-top:5px;margin-top:5px}
+}
 nav[hidden],#yub-session[hidden]{display:none!important}.yub-login{max-width:440px;margin:80px auto 16px;padding:24px;background:var(--surface);border-radius:18px;box-shadow:0 15px 45px #1b213012}.yub-login h1{font:800 25px Unbounded,sans-serif}.yub-login p{color:var(--muted);margin:12px 0}.yub-login button{margin-top:12px;width:100%;padding:13px;font-size:15px}.yub-login [role=status]{min-height:22px;overflow-wrap:anywhere}</style></head>
 <body><div id="yub-session" hidden style="text-align:right;padding:8px 18px;background:var(--surface);border-bottom:1px solid var(--line)"><button id="yub-signout" class="btn" type="button">Выйти</button></div>
 <div id="app"><div class="loading">⏳ Загружаю данные из таблицы…</div></div>
@@ -429,6 +703,8 @@ function bindPayments(){
       check.disabled=true;picker.disabled=true;status.textContent='Сохраняю…';
       try{
         await storeMonthPaid(month,date);
+        const tile=document.querySelector('[data-monthpick="'+month+'"] small');
+        if(tile)setPaymentMark(tile,!!date);
         label.textContent=date?dmy(date):'';dateLabel.hidden=marked;
         if(marked){paymentDrafts.delete(month);}else{picker.value='';paymentDrafts.set(month,'');}
         status.textContent='';
@@ -472,7 +748,7 @@ function home(){
   const cur = tariffFor(L.month), i = D.tariffs.indexOf(cur), prevT = D.tariffs[i-1];
   let tile3 = '<small>тариф</small><b>—</b>';
   if (prevT){ const a = cost(prevT,L.dG,L.dH,L.d1,L.d2).s, b = cost(cur,L.dG,L.dH,L.d1,L.d2).s;
-    tile3 = `<small>тариф с ${dmy(cur.from).slice(0,5)}</small><b class="num">${pct(b/a-1)}</b><em class="up">${sgn(b-a)} к счёту</em>`; }
+    tile3 = `<small>К ставкам с ${dmy(prevT.from)}</small><b class="num">${pct(b/a-1)}</b><em class="up">${sgn(b-a)} к счёту</em>`; }
   const tgt = D.target, tgtDone = M.some(m=>m.month===tgt && m.has);
   const nextIn = tgtDone ? shift(tgt,1) : tgt;
   const due = nextIn+'-15', days = Math.round((new Date(due) - new Date(D.today))/864e5);
@@ -484,21 +760,21 @@ function home(){
   const labs = last12.map(k=>`<span>${MS[+k.slice(5,7)-1]}</span>`).join('');
   return `
   <div class="top"><b>🏠 ЮБ</b><span>${dmy(D.today)}</span></div>
-  <div class="big"><small>К оплате · ${lbl(L.month)}</small><div class="v num">${rub(L.total)}</div>
+  <div class="big"><small>${Lbl(L.month)}</small><div class="v num">${rub(L.total)}</div>
     <div class="row"><span>💧 ${rub(L.water)}</span><span>⚡ ${rub(L.light)}</span>
     </div></div>
   ${verificationCard()}
   <div class="tiles">
-    <div class="tile"><small>к ${ly?dat(ly.month):'прошлому году'}</small>${ly?`<b class="num">${pct(L.total/ly.total-1)}</b><em class="${L.total>ly.total?'up':'dn'}">${sgn(L.total-ly.total)}</em>`:'<b>—</b>'}</div>
+    <div class="tile"><small>К ${ly?dat(ly.month):'прошлому году'}</small>${ly?`<b class="num">${pct(L.total/ly.total-1)}</b><em class="${L.total>ly.total?'up':'dn'}">${sgn(L.total-ly.total)}</em>`:'<b>—</b>'}</div>
     <div class="tile"><small>за ${year} год</small><b class="num">${rub(ysum)}</b><em class="muted">ср. ${rub(ysum/yr.length)}/мес</em></div>
     <div class="tile">${tile3}</div>
-    <div class="tile"><small>следующий ввод</small><b>${dmy(due).slice(0,5)}</b><em class="muted">${days>0?'через '+days+' дн.':'пора вводить'}</em></div>
+
   </div>
   ${homeTariffCards()}
-  ${tgtDone ? '' : `<div class="pend"><span>🗓️ ${Lbl(tgt)}</span><span>ждём показания</span></div>`}
+
   <div class="card chart-panel"><small class="muted" style="font-weight:700">12 месяцев · 🟦 вода 🟨 свет</small>
     <div class="cols" id="cols">${cols}</div><div class="mlab">${labs}</div><div class="tip" id="tip">Нажмите на столбик</div></div>
-  <button class="btn" data-go="input">✍️ Ввести показания</button>${desktopMode.matches?desktopHistoryTable(dashboardMonths(),true):''}`;
+  <button class="btn" data-go="input">✍️ Ввести показания</button>`;
 }
 
 function input(){
@@ -518,7 +794,96 @@ function input(){
   <button type="button" class="btn" id="previewReport" hidden>Открыть отчёт</button><button class="btn" id="saveBtn" disabled>💾 Сохранить</button>`;
 }
 
-function preview(){
+function arrangeMeters(){
+ const app=$('#app'), fields=Array.from(app.querySelectorAll('.inp'));
+ const local=!!$('#portable'), keys=['gvs','hvs','t1','t2'];
+ const swap=local?D.target==='2026-12':!!D.replacement;
+ if(local){
+  $('.snapshot-note')?.remove();
+  if(!swap) $('.pend')?.remove();
+ }
+ $('.top b').textContent=Lbl(D.target);
+ const area=document.createElement('div');area.className='metergrid';fields[0].before(area);
+ const more=document.createElement('details');more.className='more';
+ more.innerHTML='<summary>Предыдущие показания и черновик</summary><div class="oldgrid"></div>';
+ const groups=['Вода','Электричество'].map(name=>{
+  const part=document.createElement('section');part.className='meterpart';
+  part.innerHTML='<header>'+name+'<span></span></header>';area.append(part);return part
+ });
+ fields.forEach((el,i)=>{
+  const k=keys[i],name=['Горячая вода','Холодная вода','Т1 · День','Т2 · Ночь'][i];
+  const head=el.querySelector('.hd'),input=$('#in_'+k);
+  groups[i>>1].append(el);input.setAttribute('aria-label',name);
+  if(local){
+   const old=el.querySelector('label');old.firstChild.textContent=['ГВС','ХВС','Т1','Т2'][i];more.lastChild.append(old);
+   head.textContent=name;head.append(document.createElement('small'));
+   const lab=el.querySelector('label');lab.firstChild.textContent='';lab.append(i<2?' м³':' кВт·ч');
+  }else{
+   const detail=head.querySelector('span').textContent;
+   head.textContent=name;const sub=document.createElement('small');sub.textContent=detail;head.append(sub);
+   const pair=document.createElement('div');pair.className='pair';input.before(pair);
+   const lab=document.createElement('label');pair.append(lab);lab.append(input,i<2?' м³':' кВт·ч');
+  }
+ });
+ const sum=$('.sum');sum.append($('#previewReport'));sum.setAttribute('aria-live','polite');
+ if(local){
+  more.append($('#portable'));app.append(more);
+  const note=document.createElement('small');note.className='dated';
+  note.textContent='По сохранённым тарифам с '+dmy(tariffFor(D.target).from)+' · без автосинхронизации';sum.append(note);
+  const help=$('#saveBtn').nextElementSibling;
+  if(help?.classList.contains('muted'))more.append(help);
+  if(keys.some(k=>!$('#base_'+k).value))more.open=true;
+ }
+ $('.top span')?.remove();
+ $('.top').insertAdjacentHTML('beforeend','<span id="entryState" role="status">Черновик</span>');
+ if(!$('.sum .dated'))sum.insertAdjacentHTML('beforeend','<small class="dated"></small>');
+ sum.append($('#saveBtn'),$('#previewReport'));
+ if(local&&D.target<=D.today.slice(0,7))$('#saveBtn').textContent='Открыть Google-форму →';
+ entryFeedback();
+
+}
+function updateMeterTotals(){
+ const local=!!$('#portable'),keys=['gvs','hvs','t1','t2'],prev=lastFilled();
+ const ranges=norms(),swap=local?D.target==='2026-12':!!D.replacement;
+ const d=keys.map((k,i)=>{
+  const raw=$('#in_'+k).value.trim(),x=Number(raw.replace(',','.'));
+  const base=local?$('#base_'+k).value.trim():String(swap&&i<2?D.replacement[k].baseline:prev[k]);
+  const y=Number(base.replace(',','.')),h=$('#h_'+k);
+  const carry=swap&&i<2?(local?[2.729,2.210][i]:D.replacement[k].carry):0;
+  if(local)$('#in_'+k).closest('.inp').querySelector('.hd small').textContent=(swap&&i<2?'Старт':Lbl(shift(D.target,-1)).split(' ')[0])+' · '+(base||'—').replace('.',',');
+  const valid=raw&&base&&Number.isFinite(x)&&Number.isFinite(y)&&y>=0&&x>=y&&(i<2?Math.abs(x*1000-Math.round(x*1000))<1e-6:Number.isInteger(x));
+  const n=valid?Math.round((x-y+carry)*1000)/1000:null,warn=valid&&(n<ranges[i][0]||n>ranges[i][1]);
+  h.classList.toggle('bad',!!raw&&(!valid||warn));
+  h.textContent=!raw?'':!valid?(!base?'Укажите предыдущее значение':x<y?'Меньше предыдущего':i>1?'Нужно целое число':'Проверьте показание'):'Расход '+n.toLocaleString('ru-RU')+(i<2?' м³':' кВт·ч')+(warn?' · обычно '+ranges[i].map(x=>x.toLocaleString('ru-RU')).join('–'):'');
+  return n;
+ });
+ const c=cost(tariffFor(D.target),...d);
+ document.querySelectorAll('.meterpart header span').forEach((s,i)=>s.textContent=d.slice(i*2,i*2+2).includes(null)?'—':rub(i?c.e:c.w));
+ if(d.includes(null)){
+  const water=d[0]!=null&&d[1]!=null,light=d[2]!=null&&d[3]!=null;
+  $('#pv').textContent=water?rub(c.w):light?rub(c.e):'—';
+  $('#pvs').textContent=water?'Только вода и стоки':light?'Только электричество':'Введите показания';
+ }
+}
+
+
+function entryFeedback(){
+ const state=$('#entryState'), local=!!$('#portable'), rate=tariffFor(D.target);
+ const r=checkRates(D.target,rate);
+ const complete=local?readInput().valid:!$('#saveBtn').disabled;
+ state.classList.toggle('ready',complete);
+ state.textContent=complete?'Рассчитано · не сохранено':'Черновик';
+ $('#pvs').hidden=complete;
+ $('.sum .dated').textContent=r.text+'. Расчёт по ставкам с '+dmy(rate.from)+'.';
+ if(local)$('#msg').textContent='';
+}
+function setPaymentMark(tile,paid){
+ tile.textContent=paid?'✓':'';
+ tile.setAttribute('aria-label',paid?'Оплачено':'Без отметки');
+}
+
+function preview(){calculatePreview();updateMeterTotals();entryFeedback()}
+function calculatePreview(){
   const L = lastFilled(), n = norms(), keys = ['gvs','hvs','t1','t2'], prev = [D.replacement?D.replacement.gvs.baseline:L.gvs,D.replacement?D.replacement.hvs.baseline:L.hvs,L.t1,L.t2], u = ['м³','м³','кВт·ч','кВт·ч'];
   let ok = true, all = true; const d = [];
   keys.forEach((k,i)=>{
@@ -549,35 +914,13 @@ function preview(){
 }
 
 const analyticsKeys=['gvs','hvs','sew','t1','t2'];
-const analyticsVisible=new Set(analyticsKeys);
+
 let analyticsMonth=null;
 function analyticsTariffs(){
   return D.tariffs.filter(t=>t.from<=D.today&&analyticsKeys.every(k=>Number.isFinite(t[k]))).slice().sort((a,b)=>a.from.localeCompare(b.from));
 }
 function analyticsMoney(value){return dec(value)+' ₽';}
 function analyticsSigned(value){return (value>0?'+':'')+analyticsMoney(value);}
-function tariffLadder(T){
-  if(!T.length)return '<section class="ta-panel"><h2>Лестница повышений</h2><p class="ta-caption">Нет действующих тарифов.</p></section>';
-  const first=T[0],last=T[T.length-1];
-  const keys=analyticsKeys.filter(k=>first[k]>0);
-  const indexes=keys.flatMap(k=>T.map(t=>100*t[k]/first[k]));
-  const low=Math.floor(Math.min(100,...indexes)/10)*10,high=Math.max(low+10,Math.ceil(Math.max(100,...indexes)/10)*10);
-  const step=Math.max(10,Math.ceil((high-low)/50)*10);
-  const ticks=[];for(let n=low;n<=high;n+=step)ticks.push(n);
-  if(ticks[ticks.length-1]!==high)ticks.push(high);
-  const start=Date.parse(first.from),end=Math.max(start+86400000,Date.parse(last.from),Date.parse(D.today));
-  const x=t=>1000*(Date.parse(t.from)-start)/(end-start), y=n=>180*(high-n)/(high-low);
-  const grid=ticks.map(n=>'<line class="ta-gridline" x1="0" x2="1000" y1="'+y(n)+'" y2="'+y(n)+'"/>').join('');
-  const paths=keys.map(k=>{
-    let d='M0 '+y(100);T.slice(1).forEach(t=>{d+=' H'+x(t)+' V'+y(100*t[k]/first[k]);});d+=' H1000';
-    return '<path class="ta-series" data-ta-path="'+k+'" style="--series:'+SERV[k].c+'" '+(analyticsVisible.has(k)?'':'hidden')+' d="'+d+'"/>';
-  }).join('');
-  const legend=keys.map(k=>'<button type="button" data-ta-series="'+k+'" aria-pressed="'+analyticsVisible.has(k)+'"><i class="ta-dot" style="--series:'+SERV[k].c+'"></i>'+SERV[k].ic+' '+SERV[k].name+' '+pct(last[k]/first[k]-1)+'</button>').join('');
-  const axis=ticks.map(n=>'<span style="top:'+y(n)/180*100+'%">'+n+'</span>').join('');
-  const dateList=T.length<=4?T:[T[0],T[Math.round((T.length-1)/3)],T[Math.round((T.length-1)*2/3)],last];
-  const dateLabels=dateList.map(t=>'<span style="left:'+x(t)/10+'%">'+dmy(t.from).slice(3)+'</span>').join('');
-  return '<section class="ta-panel"><div class="ta-head"><div><h2>Лестница повышений</h2><p class="ta-caption">'+dmy(first.from).slice(3)+' = 100 · относительный рост цены</p></div></div><div class="ta-legend">'+legend+'</div><div class="ta-ladder"><div class="ta-yaxis">'+axis+'</div><div class="ta-plot"><svg viewBox="0 0 1000 180" preserveAspectRatio="none" role="img" aria-label="Ступенчатый график изменения пяти тарифов">'+grid+paths+'</svg><div class="ta-dates">'+dateLabels+'</div></div></div></section>';
-}
 function analyticsConsumption(){
   return months().filter(m=>m.has&&[m.dG,m.dH,m.d1,m.d2].every(v=>Number.isFinite(v)&&v>=0)).slice().reverse();
 }
@@ -599,17 +942,12 @@ function tariffAnalytics(){
   const T=analyticsTariffs(),M=analyticsConsumption();
   if(M.length&&!M.some(m=>m.month===analyticsMonth))analyticsMonth=M[0].month;
   const picker=M.length?'<label>Расход за месяц <select class="ta-compare-select" id="ta-month">'+M.map(m=>'<option value="'+m.month+'" '+(m.month===analyticsMonth?'selected':'')+'>'+Lbl(m.month)+'</option>').join('')+'</select></label>':'';
-  return '<div class="tariff-analytics">'+tariffLadder(T)+'<section class="ta-panel"><div class="ta-head"><div><h2>Сколько стоит один и тот же расход</h2><p class="ta-caption">Сравнение по тарифам разных периодов, без изменения объёма</p></div>'+picker+'</div><div id="ta-compare-result" aria-live="polite">'+tariffCostComparison(T,M)+'</div></section></div>';
+  return '<div class="tariff-analytics">'+'<section class="ta-panel"><div class="ta-head"><div><h2>Сколько стоит один и тот же расход</h2><p class="ta-caption">Сравнение по тарифам разных периодов, без изменения объёма</p></div>'+picker+'</div><div id="ta-compare-result" aria-live="polite">'+tariffCostComparison(T,M)+'</div></section></div>';
 }
 function bindTariffAnalytics(){
   const picker=$('#ta-month');
   if(picker)picker.onchange=()=>{analyticsMonth=picker.value;$('#ta-compare-result').innerHTML=tariffCostComparison(analyticsTariffs(),analyticsConsumption());};
-  document.querySelectorAll('[data-ta-series]').forEach(b=>b.onclick=()=>{
-    const key=b.dataset.taSeries;
-    if(analyticsVisible.has(key))analyticsVisible.delete(key);else analyticsVisible.add(key);
-    b.setAttribute('aria-pressed',String(analyticsVisible.has(key)));
-    const path=$('[data-ta-path="'+key+'"]');if(path)path.toggleAttribute('hidden',!analyticsVisible.has(key));
-  });
+
 }
 
 function tariffs(){
@@ -639,7 +977,16 @@ function tariffs(){
   const dd = cur.from, curLbl = `${+dd.slice(8,10)} ${MG[+dd.slice(5,7)-1]} ${dd.slice(0,4)} года`;
   return `
   <div class="top"><b>📈 Тарифы</b><span>Москва</span></div>
-  <h1 class="th">Москва, с ${curLbl}</h1>
+  <div id="ytfocus" aria-label="Тарифы и декабрьский счёт">
+<div class="ytop"><div class="ycap">ЮБ　 /　 ВЛИЯНИЕ ТАРИФОВ</div><h2>Как тарифы изменили счёт</h2><div id="yresult" aria-live="polite"></div></div>
+<div class="ybody">
+<label class="ypick">Расход за месяц <select id="ypicker"></select></label><div class="yhead"><b>Сравнить с тарифами</b><div id="ybase"></div></div>
+<div id="ytable"></div>
+<div id="yfoot"></div>
+<div class="ysmall" style="margin-top:10px">Разница рассчитана до округления. Из-за этого итог может отличаться на 1 копейку.</div>
+</div>
+</div>
+<h1 class="th">Москва, с ${curLbl}</h1>
   ${tariffNotice()}
   <div class="grp"><b>💧 Вода</b>${wImp?`<em title="ваш расход за ${lbl(L.month)}">${wImp}</em>`:''}</div>
   <div class="tqs">${card('gvs')}${card('hvs')}${card('sew')}</div>
@@ -1056,7 +1403,7 @@ async function openMonthlyReport(month,draft=null){
   let doc;
   try{doc=monthlyDocument(monthReport(month,draft));}catch(e){alert(e.message);return;}
   const box=document.createElement('dialog');box.className='monthly-dialog';
-  const back=document.createElement('button');back.textContent=draft?'← К показаниям':'← В историю';back.onclick=()=>box.close();
+  const back=document.createElement('button');back.textContent=draft?'← К показаниям':view==='home'?'← На главную':'← В историю';back.onclick=()=>box.close();
   const frame=document.createElement('iframe');frame.title='Отчёт за '+Lbl(month);frame.srcdoc=doc;
   box.append(back,frame);document.body.append(box);box.addEventListener('close',()=>box.remove(),{once:true});box.showModal();
 }
@@ -1092,6 +1439,47 @@ function dashboardMonths(){
   return M.sort((a,b)=>b.month.localeCompare(a.month));
 }
 
+
+let calendarSelection='';
+function calendarHistory(all){
+ const years=[...new Set(all.map(m=>m.month.slice(0,4)))];
+ const current=all.find(m=>m.month===calendarSelection)||all.find(m=>m.has)||all[0];
+ calendarSelection=current.month;
+ const yr=current.month.slice(0,4),M=all.filter(m=>m.month.startsWith(yr));
+ const fmt=n=>n.toLocaleString('ru-RU',{maximumFractionDigits:3}),money=n=>n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽';
+const title=m=>Lbl(m.month).split(' ')[0];
+const header='<div class="calTop"><b>История</b><div>'+years.map(y=>'<button data-yr="'+y+'" aria-pressed="'+(yr===y)+'">'+y+'</button>').join('')+'</div></div>';
+const breakdown=m=>'<div class="calParts"><div><b>Вода и стоки　'+money(m.water)+'</b><span>Горячая　'+fmt(m.dG)+' м³</span><span>Холодная　'+fmt(m.dH)+' м³</span></div><div><b>Электричество　'+money(m.light)+'</b><span>Т1 · День　'+fmt(m.d1)+' кВт·ч</span><span>Т2 · Ночь　'+fmt(m.d2)+' кВт·ч</span></div></div>';
+function row(m){
+ const swap=m.month===D.waterHistoryEvent.month;
+ return '<section class="hmonth feature"><div class="calMain"><b>'+title(m)+'</b><strong>'+(m.has?rub(m.total):'—')+'</strong>'+(m.has?monthPaymentControl(m)+'<button class="toReport" data-report="'+m.month+'">Отчёт ↗</button>':'<span>Нет данных</span>')+'</div>'+
+ (m.check?'<div class="alertText">'+m.check+'</div>':'')+
+ (m.has&&!m.notice?breakdown(m):'')+
+ (swap?'<details class="hmore swapmore"><summary>13 декабря · замена счётчиков воды</summary>'+waterHistoryCard()+'</details>':'')+'</section>';
+}
+const recorded=M.filter(m=>m.has);
+const summary='<div class="yearbox"><span>Начислено за '+yr+' год · '+recorded.length+' из 12 мес.</span><b>'+(recorded.length?rub(recorded.reduce((a,m)=>a+m.total,0)):'—')+'</b></div>';
+return header+summary+'<div class="calMonths">'+M.slice().reverse().map(m=>'<button data-monthpick="'+m.month+'" aria-pressed="'+(m===current)+'">'+title(m)+'<b>'+(m.has?rub(m.total):'—')+'</b>'+(m.has?'<small aria-label="'+(monthPaidDate(m)?'Оплачено':'Без отметки')+'">'+(monthPaidDate(m)?'✓':'')+'</small>':'<span style="font-size:11px">Нет данных</span>')+'</button>').join('')+'</div>'+row(current);
+}
+function bindCalendar(){
+ const app=$('#app');
+ app.classList.toggle('hreview',view==='history');
+ if(view!=='history')return;
+ const note=app.querySelector('.snapshot-note');
+ if(note){note.textContent='Локальная копия · отметки оплаты хранятся на этом устройстве';app.append(note)}
+ function choose(month,selector){
+  calendarSelection=month;
+  render();
+  app.querySelector(selector)?.focus({preventScroll:true});
+ }
+ app.querySelectorAll('[data-yr]').forEach(b=>b.onclick=()=>{
+  if(b.getAttribute('aria-pressed')==='true')return;
+  const year=b.dataset.yr, list=dashboardMonths().filter(m=>m.month.startsWith(year));
+  choose((list.find(m=>m.has)||list[0]).month,'[data-yr][aria-pressed=true]');
+ });
+ app.querySelectorAll('[data-monthpick]').forEach(b=>b.onclick=()=>choose(b.dataset.monthpick,'[data-monthpick][aria-pressed=true]'));
+}
+
 function history(){
   const M = months().slice().reverse();
   const current = D.today.slice(0,7);
@@ -1103,37 +1491,111 @@ function history(){
     M.push({month:D.waterHistoryEvent.month,has:false});
     M.sort((a,b)=>b.month.localeCompare(a.month));
   }
-  if(desktopMode.matches)return `<div class="top"><b>📅 История</b><span>${M.length} мес.</span></div>`+desktopHistoryTable(M);
-  const rows = M.map((m,i)=>{
-    const year=m.month.slice(0,4), activeYear=year===current.slice(0,4);
-    const yearHeader = i && M[i-1].month.startsWith(year) ? '' :
-      `<h3 class="history-year ${activeYear?'active':''}"><b>${year}</b><small>${activeYear?'Текущий год':''}</small></h3>`;
-    const now=m.month===current, recorded=m.has&&!m.notice;
-    return `${yearHeader}<div class="hi-row ${now?'current-month':''}">
-      <b>${now?'<span class="month-now">ТЕКУЩИЙ МЕСЯЦ</span>':''}${now?Lbl(m.month).toUpperCase():Lbl(m.month)}</b>
-      <span class="s num">${recorded?rub(m.total):'—'}</span>
-      ${recorded?`<small>💧 ГВС ${m.dG} · ХВС ${m.dH} м³　⚡ Т1 ${m.d1} · Т2 ${m.d2} кВт·ч</small>`:
-        `<div class="no-history">${m.notice?'Нет данных в сохранённой истории':'Нет данных в истории'}${m.notice?' · По уведомлению — '+rub(m.total):''}</div>`}
-      ${m.check&&!m.notice?'<span class="chip b">'+m.check+'</span>':''}
-      ${m.has?`<div class="history-actions"><button class="report-link" data-report="${m.month}">Открыть отчёт →</button>${monthPaymentControl(m)}</div>`:''}
-    </div>${m.month===D.waterHistoryEvent.month?waterHistoryCard():''}`;
-  });
-  return `<div class="top"><b>📅 История</b><span>${M.length} мес.</span></div><div class="hist">${rows.join('')}</div>`;
+  return calendarHistory(M);
 }
 
 /* ---------- отрисовка и события ---------- */
 const desktopMode=window.matchMedia("(min-width:900px)");
 desktopMode.addEventListener("change",()=>{if(D&&(view==="home"||view==="history")) render();});
+const art='<svg class=art viewBox="0 0 240 230"><circle cx="162" cy="85" r="70" fill="#2c6454"/><circle cx="182" cy="50" r="23" fill="#ffdf78"/><path fill="#85ab92" d="M19 230V113L98 80V230"/><path fill="#397c67" d="M98 80L139 102V230H98"/><path fill="#b8cdb0" d="M123 230V72L177 47V230"/><path fill="#4e896e" d="M177 47L220 68V230H177"/>'+Array.from({length:28},(_,i)=>'<rect x="'+(i<16?30+i%4*17:132+i%3*15)+'" y="'+(i<16?125+Math.floor(i/4)*25:86+Math.floor((i-16)/3)*27)+'" width="8" height="14" fill="'+(i%5===0?'#ffe17b':'#255246')+'"/>').join('')+'<path d="M0 230Q42 160 97 211Q177 148 240 196V230Z" fill="#1d5746"/><path d="M118 230Q189 176 240 215V230" fill="#306e56"/></svg>';
+const ic=i=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+['M3 10 12 3 21 10V21H15V14H9V21H3Z','M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4','M4 19V11M12 19V5M20 19V8','M4 5H20V21H4ZM8 3V7M16 3V7M4 10H20M8 15H12','M12 2Q5 11 5 15a7 7 0 1014 0Q19 11 12 2Z','M14 2 4 14H11L10 22 20 9H13Z','M4 6H20M4 12H20M4 18H20'][i]+'"/></svg>';
+
+function styleApp(){
+ const app=$('#app');
+ document.querySelectorAll('nav button i').forEach((el,i)=>el.innerHTML=ic(i));
+ app.classList.toggle('clean',view==='home');
+ if(view==='home'&&$('.big')){
+  const L=months().filter(m=>m.has).at(-1),target=months().some(m=>m.month===D.target&&m.has)?shift(D.target,1):D.target;
+  const days=Math.round((Date.parse(target+'-15')-Date.parse(D.today))/86400000);
+  $('.top b').textContent='Мой дом';
+  $('.big .row').remove();
+  $('.big').insertAdjacentHTML('beforeend',art+'<div>До округления　'+L.total.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽</div><button id="openBill">Открыть отчёт ↗</button>');
+  $('#openBill').onclick=()=>openMonthlyReport(L.month);
+  const due='15 '+MG[Number(target.slice(5))-1];
+  const amounts=[L.water,L.light].map(n=>n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₽');
+  $('.big').insertAdjacentHTML('afterend','<div class="services">'+['Вода и стоки','Электричество','Следующий ввод'].map((label,i)=>'<button><i>'+ic([4,5,3][i])+'</i>'+label+'<span>↗</span><strong>'+[...amounts,due][i]+'</strong><small>'+[(L.dG+L.dH).toLocaleString('ru-RU')+' м³ · тарифы',(L.d1+L.d2).toLocaleString('ru-RU')+' кВт·ч · тарифы','Внести показания'][i]+'</small></button>').join('')+'</div>');
+  document.querySelectorAll('.services button').forEach((el,i)=>el.onclick=()=>{view=i===2?'input':'tariffs';render();if(i!==2)document.querySelectorAll('.tqs')[i]?.scrollIntoView({block:'center'})});
+  $('#app>.btn')?.remove();
+  $('.big').insertAdjacentHTML('beforeend',monthPaymentControl(L));
+  const plural=(n,one,few,many)=>n%100>=11&&n%100<=14?many:n%10===1?one:n%10>=2&&n%10<=4?few:many;
+  $('.services button:last-child small').textContent=days>0?'Через '+days+' '+plural(days,'день','дня','дней')+' · внести показания':'Пора внести показания';
+  $('.tiles').prepend($('.tiles .tile:nth-child(2)'));
+  const tariffs=$('.home-tariffs'),verify=$('.verification');
+  const group=document.createElement('div');group.className='folds';
+  const fold=(name,hint,el)=>{
+    const det=document.createElement('details');
+    det.innerHTML='<summary><strong>'+name+'</strong><span></span></summary>';
+    det.querySelector('span').textContent=hint;
+    det.append(el);group.append(det);return det;
+  };
+  const rate=D.tariffs.filter(t=>t.from<=D.today).sort((a,b)=>b.from.localeCompare(a.from))[0];
+  fold('Тарифы',rate?'5 услуг · с '+dmy(rate.from):'Нет ставок',tariffs);
+  const date=Object.values(D.verificationDates||{}).filter(x=>Number.isFinite(Date.parse(x))).sort()[0];
+  const checks=fold('Поверка счётчиков',date?(date<D.today?'Срок истёк ':'Ближайшая ')+dmy(date):'Уточнить сроки',verify);
+  checks.insertAdjacentHTML('beforeend',waterHistoryCard());
+  const count=dashboardMonths().length;
+  group.insertAdjacentHTML('beforeend','<button class="histGo" data-go="history">История и отчёты <span>'+count+' '+plural(count,'месяц','месяца','месяцев')+'　→</span></button>');
+  app.append(group);
+  $('.chart-panel small').innerHTML='<b>Расходы за год</b>　 <span style="color:#266b9d">● Вода</span>　<span style="color:#955900">● Свет</span>';
+  if($('.snapshot-note')){$('.snapshot-note').remove();$('.top span').textContent='Локальная копия · '+dmy(D.today)}
+ }
+ app.classList.toggle('lite',view==='input');
+ if(view==='input')arrangeMeters();
+ if(view==='tariffs'){
+  $('.top').insertAdjacentHTML('afterend','<div class="jump"></div>');
+  for(const [sel,title] of [['#ytfocus','Рост цен'],['.ta-panel','Сравнение'],['.ht','Периоды'],['.calc','Калькулятор']]){
+   const target=$(sel);if(!target)continue;const b=document.createElement('button');b.textContent=title;b.onclick=()=>target.scrollIntoView({block:'start'});$('.jump').append(b)
+  }
+ }
+}
+
+let priceBase='', tariffRows=new Set([0]);
+function mountPrices(){
+ const host=$('#ytfocus'), periods=analyticsTariffs(), records=analyticsConsumption();
+ if(!host)return;
+ if(periods.length<2||!records.length){host.textContent='Для сравнения нужны расход за месяц и два периода тарифов.';return}
+ const names=['Горячая вода','Холодная вода','Водоотведение','Свет · день','Свет · ночь'];
+ const colors=['#d75d48','#3087bc','#8f68b5','#df9514','#485995'];
+ const last=periods.length-1, dates=periods.map(t=>dmy(t.from));
+ const picker=$('#ypicker'), other=$('#ta-month');
+ const price=(n)=>n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2}),money=n=>price(n)+' ₽', signed=n=>(n>0?'+':'')+money(n);
+ picker.innerHTML=records.map(m=>'<option value="'+m.month+'">'+Lbl(m.month)+'</option>').join('');
+ function draw(){
+  const m=records.find(m=>m.month===analyticsMonth)||records[0];picker.value=m.month;
+  const k=periods.slice(0,last).findIndex(t=>t.from===priceBase),base=k<0?last-1:k;
+  const before=periods[base], after=periods[last], qty=[m.dG,m.dH,Math.round((m.dG+m.dH)*1000)/1000,m.d1,m.d2];
+  const old=cost(before,m.dG,m.dH,m.d1,m.d2).s, now=cost(after,m.dG,m.dH,m.d1,m.d2).s;
+  const dif=analyticsKeys.map((key,i)=>(after[key]-before[key])*qty[i]),changes=analyticsKeys.map(key=>before[key]>0?after[key]/before[key]-1:null);
+  const peak=dif.indexOf(Math.max(...dif)),hi=changes.reduce((h,x,i)=>x!=null&&(h<0||x>changes[h])?i:h,-1);
+  $('#yresult').innerHTML='<div>Тарифы с '+dates[base]+'<strong>'+money(old)+'</strong></div><span>→</span><div>Тарифы с '+dates[last]+'<strong>'+money(now)+'</strong></div><div class="yplus">За тот же расход<strong>'+signed(now-old)+'</strong></div>';
+  $('#ybase').innerHTML=dates.slice(0,last).map((d,i)=>'<button type="button" aria-pressed="'+(i===base)+'" data-n="'+i+'">'+d+'</button>').join('');
+  const visible=periods.map((_,i)=>i).filter(i=>i===base||i>=last-2).concat([]);
+  for(let i=last-3;visible.length<Math.min(4,periods.length)&&i>=0;i--)if(!visible.includes(i))visible.push(i);
+  visible.sort((a,b)=>a-b);
+  host.style.setProperty('--periods',visible.length);
+  const cells=key=>visible.map(i=>'<div class="'+(i===base?'yold':i===last?'ynew':'')+'">'+(key?'<small class="ymob">'+dates[i]+'</small>'+price(periods[i][key]):dates[i])+'</div>').join('');
+  $('#ytable').innerHTML='<div class="yrow yhdr"><div>Услуга<small>Цена за единицу</small></div>'+cells(null)+'<div class="ydiff">К счёту<small>за месяц</small></div></div>'+analyticsKeys.map((key,i)=>{
+   const unit=i<3?'м³':'кВт·ч';
+   return '<details '+(tariffRows.has(i)?'open':'')+'><summary class="yrow"><div><b><span class="ytag" style="background:'+colors[i]+'"></span>'+names[i]+' <span class="yarrow">⌄</span></b><small>₽ за '+unit+'</small></div>'+cells(key)+'<div class="ydiff">'+signed(dif[i])+'<small>тариф '+(changes[i]==null?'—':pct(changes[i]))+'</small></div></summary><div class="ycalc"><span>Разница за '+unit+' <b>'+signed(after[key]-before[key])+'</b></span><b>'+qty[i].toLocaleString('ru-RU')+' '+unit+' × '+money(after[key]-before[key])+' = '+signed(dif[i])+'</b></div></details>';
+  }).join('');
+  host.querySelectorAll('details').forEach((o,i)=>o.ontoggle=()=>{if(o.isConnected){if(o.open)tariffRows.add(i);else tariffRows.delete(i)}});
+  $('#yfoot').innerHTML=(dif[peak]>0?'<div>Больше всего прибавило к счёту<b>'+names[peak]+' · '+signed(dif[peak])+'</b></div>':'')+(hi>=0&&changes[hi]>0?'<div>Сильнее всего вырос тариф<b>'+names[hi]+' · '+pct(changes[hi])+'</b></div>':'');
+ }
+ $('#ybase').onclick=e=>{const b=e.target.closest('button');if(b){priceBase=periods[+b.dataset.n].from;draw()}};
+ picker.onchange=()=>{other.value=picker.value;other.dispatchEvent(new Event('change'))};
+ other.addEventListener('change',draw);draw();
+}
+
 function render(){
   $("#app").dataset.view=view;
   const V = {home, input, tariffs, history};
-  $('#app').innerHTML = V[view]();
+  $('#app').innerHTML = V[view]();styleApp();bindCalendar();
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.v===view));
   window.scrollTo(0,0);
-  if (view==='history'||(view==='home'&&desktopMode.matches)) bindPayments();
-  if (view==='history'||(view==='home'&&desktopMode.matches)) document.querySelectorAll('[data-report]').forEach(btn=>btn.onclick=()=>openMonthlyReport(btn.dataset.report));
+  if (view==='history'||view==='home') bindPayments();
+  if (view==='history'||view==='home') document.querySelectorAll('[data-report]').forEach(btn=>btn.onclick=()=>openMonthlyReport(btn.dataset.report));
   if (view==='tariffs'){
-    bindTariffAnalytics();
+    bindTariffAnalytics();mountPrices();
     const sel = $('#cm'); sel.onchange = ()=>{ calcM = sel.value; render(); const c = $('.calc'); if (c) c.scrollIntoView(); };
     [0,1,2,3].forEach(i=>$('#cv'+i).addEventListener('input', calcRun)); calcRun();
   }
@@ -1150,12 +1612,12 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{ view=b.datase
 
 function save(force){
   const v = {}; ['gvs','hvs','t1','t2'].forEach(k=>v[k]=Number($('#in_'+k).value.replace(',','.')));
-  const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = '⏳ Сохраняю…';
+  const btn = $('#saveBtn'); btn.disabled = true; btn.textContent = '⏳ Сохраняю…'; $('#entryState').textContent='Сохраняю…';
   call('saveReadings',[v, force], res=>{
     if (res.ok){ D = res.data; view = 'home'; render();
       $('#app').insertAdjacentHTML('afterbegin', `<div class="msg ok">✅ ${Lbl(res.month)} записан: ${rub(res.saved.total)}. Письмо с суммой отправлено.</div>`); return; }
     if (res.code==='DUP' && confirm(res.msg)) return save(true);
-    $('#msg').innerHTML = `<div class="msg bad">${res.msg}</div>`; btn.disabled=false; btn.textContent='💾 Сохранить';
+    $('#msg').innerHTML = `<div class="msg bad">${res.msg}</div>`; btn.disabled=false; btn.textContent='💾 Сохранить'; $('#entryState').textContent='Запись не подтверждена';
   });
 }
 
